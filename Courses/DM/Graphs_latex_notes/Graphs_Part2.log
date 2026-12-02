@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.9)  2 DEC 2026 14:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.9)  2 DEC 2026 15:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1169,12 +1169,7 @@ Underfull \hbox (badness 1394) in paragraph at lines 526--527
 []|\OT1/cmr/m/n/10 (+20) edge-centred prob-
  []
 
-[8] [9] [10] [11] [12]
-Underfull \hbox (badness 10000) in paragraph at lines 710--712
-
- []
-
-[13] (Graphs_Part2.aux)
+[8] [9] [10] [11] [12] [13] (Graphs_Part2.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -1205,7 +1200,7 @@ m/cmr8.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
 C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Program Fi
 les/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/Program Files/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msam10.pfb>
-Output written on Graphs_Part2.pdf (13 pages, 309923 bytes).
+Output written on Graphs_Part2.pdf (13 pages, 309918 bytes).
 PDF statistics:
  326 PDF objects out of 1000 (max. 8388607)
  84 named destinations out of 1000 (max. 500000)

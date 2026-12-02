@@ -47,20 +47,19 @@
       <a class="breadcrumb" href="../../Courses/Teaching.html">&larr; Back to courses</a>
       <p class="eyebrow">Teaching</p>
       <h1>Discrete Mathematics - 26DS (Evening)</h1>
-      <p class="page-header__intro">Course Syllabus, Course Materials, and useseful links for the course.</p>
+      <p class="page-header__intro">This page facilitates the students of the course with Presentations, Problem Sheets and Assignments etc.
+<LI> Syllbus <A HREF="Syllbus.pdf"> Download Here</A></p>
     </div>
-  </header>
-  <section class="section" style="border-bottom:none;">
+
     <div class="container">
       <div class="content-prose reveal">
-This page facilitates the students of the course with Presentations, Problem Sheets and Assignments etc.
-<LI> Syllbus <A HREF="Syllbus.pdf"> Download Here</A>
+<hr>
 <UL>
 <h1> Recommended Texts: </h1>
 <LI> Text Book Discrete Mathematics with Appliations, 7th Ed. by Kenneth H Rozen <A HREF="TextBook_Discrete_Maths_with_application_Kenneth_H_Rozen_7th_editon.pdf"> Download Here</A>
 <LI> Reference Book <A HREF="RefBook_Discrete Mathematics with Applications by Susanna S. Epp - 4th Edition.pdf"> Download Here</A>
 </UL>
-
+<hr>
 <UL>
 <h1> Presentations </h1>
 <LI> <A HREF="Lecture1_Sets.pdf"> Presentation 1 (Sets) </A>
@@ -73,11 +72,11 @@ This page facilitates the students of the course with Presentations, Problem She
 Quantifiers)</A>
 <LI> <A HREF="Lecture8_Seq_Ser_Sum.pdf">Presentation 8 (Sequence and Series and Summations)</A>
 <LI> <A HREF="Algo.pptx"> Presentation 9 (Algorithms) </A>
-<LI> <A HREF="Graphs1.pdf">Presentation 10 (Graphs - 1) </A>
-<LI> <A HREF="Graphs2.pdf">Presentation 11 (Graphs - 2) </A>
-<LI> <A HREF="Graphs2_Trees.pdf">Presentation 12 (Graphs - 3 and Trees) </A>
+<LI> <A HREF="Graphs_Part1.pdf">Lecture Notes Part 1 (Graphs - 1) </A>
+<LI> <A HREF="Graphs_Part2_Eve.pdf">Lecture Notes Part 2(Representaion of Graphs - 2) </A>
+<LI> <A HREF="Graphs_Part3.pdf">Lecture Notes Part 3(Trees - 3) </A>
 </UL>
-
+<hr>
 <h1>Assignments</h1>
 
 <!-- 
@@ -94,78 +93,26 @@ Quantifiers)</A>
 <br>
 <strong>Submission Link for Assignment 1 - 26DS (Evening)</strong> 
     <a href="https://forms.gle/5Qrs2D8Nrorqd4399">Click Here</a>
-      <!-- <span style="font-weight:600;">Upload Assignment 1 (PDF only)</span>
-    <div class="upload-block">
-      <br>
-      <input type="file" id="pdfInput" accept=".pdf,application/pdf" required>
-      <br>
-      <button id="uploadBtn">Upload</button>
-      <div id="msg"></div>
-      <script>
-        // ★ Replace with your Apps Script Web App URL (kept as original)
-        const SCRIPT_URL = "https://script.google.com/a/macros/quest.edu.pk/s/AKfycbzqHiDSK6Wgo4BA9pUlMrS8gUSy1gyvkDIam_xMb7uwBMlsCg3GgorGgkyhULF_AzvQjw/exec";
-
-        document.getElementById("uploadBtn").addEventListener("click", function () {
-          const fileInput = document.getElementById("pdfInput");
-          const file = fileInput.files[0];
-          const msg = document.getElementById("msg");
-
-          if (!file) {
-            msg.textContent = "Please select a file first.";
-            return;
-          }
-
-          // Frontend also enforces PDF-only
-          if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-            msg.textContent = "Only PDF files are allowed.";
-            return;
-          }
-
-          msg.textContent = "Uploading...";
-
-          const formData = new FormData();
-          formData.append("pdfFile", file);
-          formData.append("fileName", file.name);
-
-          fetch(SCRIPT_URL, {
-            method: "POST",
-            body: formData
-          })
-          .then(res => res.json())
-          .then(data => {
-            if (data.status === "success") {
-              msg.textContent = "Upload successful!";
-              fileInput.value = "";
-            } else {
-              msg.textContent = "Error: " + data.message;
-            }
-          })
-          .catch(err => {
-            msg.textContent = "Upload failed: " + err;
-          });
-        });
-      </script>
-    </div>
-  </li>
-<hr> -->
-  <!-- Item 3 -->
-  <li>
-    <strong>Algorithms</strong> 
-    <a href="assignment2.pdf">Assignment 2</a>
+      <li>
+    <strong> 
+    <a href="assignment2_DM.pdf"> Assignemnt 2 (Topics: Graphs) </a> </strong>  
 <br>
-    <!-- <strong>Submission Link for Assignment 2</strong> 
-    <a href="https://forms.gle/8BQn4Mcf3SG1Q1Zb7">Submission Link</a> -->
-  </li>
-<hr>
-  <!-- Item 5: Assignment 3 and Assignment 4 with paragraph (matching original) -->
+<strong>Submission Link for Assignment 2 - 26DS (Morning)</strong> 
+    <a href="{https://forms.gle/fBgf1CaaKn3RdhRi6">Submission Link</a>
   <li>
-    <strong>Assignment 3</strong> 
-    <a href="assignment3.pdf">Assignment 3</a> 
-    <span class="small-meta">and</span> 
-    <a href="assignment4.pdf">Assignment 4</a>
+    <strong>
+    <a href="assignment3_DM.pdf">Assignment 3 (Algorithms)</a>
+	</strong>
+<br>
+<strong>Submission Link for Assignment 3 - 26DS (Morning)</strong> 
+    <a href="{Google Form Link Goes Here">Submission Link</a>
+  </li>
+  <li>
+    <strong>     <a href="assignment4_DM.pdf">Assignment 4 (Topics: Probability)</a> 
+</strong>
 <br> 
- <!-- <strong>Submission Link for Assignment 3</strong> 
-    <a href="https://docs.google.com/forms/d/e/1FAIpQLSedTnDUiiR4u1zZCpowvDvRZkFwPx-zDBhII0ajf2lGeaesUw/viewform?usp=header">Submission Link</a> -->
+<strong>Submission Link for Assignment 4 - 26DS (Morning)</strong> 
+    <a href="{Google Form Link Goes Here">Submission Link</a>
   </li>
 
 </ol>
