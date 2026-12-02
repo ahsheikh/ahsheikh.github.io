@@ -1,0 +1,658 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+%  Shared preamble -- identical in all three parts of the notes
+% ---------------------------------------------------------------
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{forest}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------- notation used in all three parts ----------
+\newcommand{\V}{V}
+\newcommand{\E}{E}
+\renewcommand{\deg}{\operatorname{deg}}          % deg(v)
+\newcommand{\indeg}{\deg^{-}}                  % in-degree
+\newcommand{\outdeg}{\deg^{+}}                 % out-degree
+\newcommand{\dist}{d}                          % graph distance
+\newcommand{\ecc}{\operatorname{ecc}}          % eccentricity
+\newcommand{\rad}{\operatorname{rad}}          % radius
+\newcommand{\diam}{\operatorname{diam}}        % diameter
+\newcommand{\edge}[2]{\{#1,#2\}}               % undirected edge
+\newcommand{\arc}[2]{(#1,#2)}                  % directed edge
+\newcommand{\Kn}[1]{K_{#1}}
+\newcommand{\defn}[1]{\textbf{\textcolor{blue!55!black}{#1}}} % term being defined
+
+% ---------- picture styles ----------
+\tikzset{
+  v/.style={circle,fill=blue!60!black,inner sep=1.6pt},
+  vh/.style={circle,fill=red!70!black,inner sep=1.6pt},
+  vw/.style={circle,draw=blue!60!black,fill=white,thick,minimum size=17pt,inner sep=0pt},
+  ed/.style={thick,black!80},
+  dir/.style={thick,black!80,-{Stealth[length=2.6mm]}},
+  every label/.style={font=\small},
+}
+% \vtx[label position]{name}{coordinates}{label text}
+\newcommand{\vtx}[4][above]{\node[v,label=#1:$#4$] (#2) at (#3) {};}
+
+% ---------- coloured boxes (one shared counter, numbered by section) ----------
+\tcbset{boxsep=3pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+        fonttitle=\bfseries\small,breakable,enhanced jigsaw,
+        before skip=9pt,after skip=9pt}
+\newtcolorbox[auto counter,number within=section]{definition}[1][]{%
+  colback=blue!4,colframe=blue!60!black,
+  title={Definition~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox[use counter from=definition]{theorem}[1][]{%
+  colback=red!4,colframe=red!65!black,
+  title={Theorem~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox[use counter from=definition]{example}[1][]{%
+  colback=green!5,colframe=green!45!black,
+  title={Example~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox{intuition}[1][Intuition]{%
+  colback=yellow!10,colframe=orange!70!black,title={#1}}
+\newtcolorbox{summarybox}[1][Summary]{%
+  colback=black!4,colframe=black!60,title={#1}}
+\newcommand{\solution}{\par\smallskip\textbf{Solution.}\ }
+
+% ---------- roadmap of the three parts ----------
+\newcommand{\roadmap}[1]{%
+\begin{tcolorbox}[colback=black!3,colframe=black!50,title={Where this part fits},
+                  before skip=6pt,after skip=10pt]
+\small
+\begin{tabular}{@{}l p{0.78\textwidth}@{}}
+\ifnum#1=1 \textbf{$\blacktriangleright$ Part 1} \else Part 1 \fi &
+ \ifnum#1=1 \textbf{Graphs and their types, graph models, degree, handshaking theorem (Sections 1--8)} \else Graphs and their types, graph models, degree, handshaking theorem (Sections 1--8) \fi\\
+\ifnum#1=2 \textbf{$\blacktriangleright$ Part 2} \else Part 2 \fi &
+ \ifnum#1=2 \textbf{Special graphs, bipartite graphs, representations, paths, distance (Sections 9--15)} \else Special graphs, bipartite graphs, representations, paths, distance (Sections 9--15) \fi\\
+\ifnum#1=3 \textbf{$\blacktriangleright$ Part 3} \else Part 3 \fi &
+ \ifnum#1=3 \textbf{Trees, forests, rooted trees, traversals, search trees, expression trees (Sections 16--23)} \else Trees, forests, rooted trees, traversals, search trees, expression trees (Sections 16--23) \fi\\
+\end{tabular}
+\end{tcolorbox}}
+
+% ---------- running header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyhead[L]{\small Graphs}
+\fancyhead[R]{\small\thispart}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- the running example graph G_0 (used in all three parts) ----------
+% V = {a,b,c,d,e,f},  E = {ab, ac, bc, be, bf, cf}   (d is isolated)
+\newcommand{\GzeroBase}{%
+  \vtx{a}{0,1.4}{a}\vtx{b}{1.8,1.4}{b}\vtx[below left]{c}{0.2,0}{c}
+  \vtx{e}{3.6,1.4}{e}\vtx[below]{f}{1.8,0}{f}\vtx[right]{d}{3.6,0}{d}
+  \draw[ed] (a)--(b) (a)--(c) (b)--(c) (b)--(e) (b)--(f) (c)--(f);}
+\newcommand{\thispart}{Part 1 of 3}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Discrete Mathematics}\\[4pt]
+{\Large Graphs --- Part 1: Foundations}\\[2pt]
+\end{center}
+
+\roadmap{1}
+
+\noindent\textbf{How to use these notes.} The three parts form one story. Part~1 (this part) explains
+\emph{what a graph is}, the different \emph{kinds} of graphs, and the first counting rule (degrees and the handshaking
+theorem). Part~2 studies \emph{special families} of graphs, ways to \emph{store} a graph in a computer, and
+\emph{paths and distances}. Part~3 uses everything to study \emph{trees}, the most important graphs in computer science.
+Definitions are in blue boxes, theorems in red, worked examples in green. Section numbers continue from part to part, so
+``Section~13'' always means the same place.
+
+% \tableofcontents
+
+% =====================================================================
+\section{Why study graphs?}
+% =====================================================================
+Many situations consist of \emph{things} and \emph{connections between things}:
+cities joined by roads, people joined by friendships, web pages joined by links, tasks joined by ``must happen before''.
+A \defn{graph} is the mathematical way of drawing such a situation: the things become dots
+(\defn{vertices} or \defn{nodes}) and the connections become lines (\defn{edges}).
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \vtx{sf}{0,1}{\text{San Francisco}}\vtx[below]{la}{0.4,-1}{\text{Los Angeles}}
+  \vtx[below]{den}{3,0}{\text{Denver}}\vtx{chi}{5.6,0.9}{\text{Chicago}}
+  \vtx{det}{7.1,1.6}{\text{Detroit}}\vtx[right]{ny}{8.8,1.2}{\text{New York}}
+  \vtx[below]{wa}{8,0}{\text{Washington}}
+  \draw[ed] (sf)--(den) (la)--(den) (sf)--(la) (den)--(chi) (chi)--(det) (chi)--(ny) (chi)--(wa) (det)--(ny) (ny)--(wa);
+\end{tikzpicture}
+\end{center}
+
+Graph theory can solve very different problems with the same tools: finding the shortest route, scheduling, designing
+networks, searching the web, and organising data in memory. This is why the topic is central in computer science.
+
+\subsection*{The first graph problem: the seven bridges of K\"onigsberg}
+The first paper on graph theory was written by Leonhard Euler in 1736. The town of K\"onigsberg had four pieces of land
+(two river banks and two islands) connected by seven bridges. The question was:
+
+\begin{center}\itshape \bf{Question:} Can we walk through the town, crossing every bridge exactly once, and return to the starting point?\end{center}
+
+Euler's key idea was to \emph{forget the map} and keep only what matters: land masses become vertices and bridges
+become edges. Call the pieces of land $A$ (the central island), $B$ (south bank), $C$ (north bank) and $D$ (the eastern island).
+
+\begin{center}
+\begin{tikzpicture}
+  \vtx[left]{A}{0,0}{A}\vtx[left]{C}{0,2.6}{C}\vtx[left]{B}{0,-2.6}{B}\vtx[right]{D}{3.2,0}{D}
+  \draw[ed] (A) to[bend left=22] (C) (A) to[bend right=22] (C);
+  \draw[ed] (A) to[bend left=22] (B) (A) to[bend right=22] (B);
+  \draw[ed] (A)--(D) (C)--(D) (B)--(D);
+\end{tikzpicture}
+\end{center}
+
+Notice that two bridges join $A$ to $C$, and two join $A$ to $B$: this is not a simple graph (see Section~3).
+Euler's argument is very short. Whenever you \emph{pass through} a land mass you use one bridge to enter and a different
+one to leave, so bridges at that land mass are used in pairs. A land mass with an \emph{odd} number of bridges would
+therefore be a problem. Here the numbers of bridges at $A,B,C,D$ are $5,3,3,3$: all odd. So \textbf{the walk is
+impossible}. We will make this reasoning precise with the degree of a vertex (Section~5) and the handshaking theorem
+(Section~6), and in Part~2 (Section~13) we will see it again as a statement about paths and circuits.
+
+% =====================================================================
+\section{What is a graph?}
+% =====================================================================
+\begin{definition}[Graph]
+A \defn{graph} $G=(V,E)$ consists of
+\begin{itemize}
+  \item a non-empty set $V$ of \defn{vertices} (nodes), and
+  \item a set $E$ of \defn{edges}, where each edge is a pair of vertices of $V$ (ordered pairs for directed graphs,
+  unordered pairs for undirected graphs).
+\end{itemize}
+Each edge has one or two vertices associated with it, called its \defn{endpoints}. An edge is said to
+\defn{connect} its endpoints.
+\end{definition}
+
+\begin{intuition}
+A graph is just two lists or sets: \emph{set of nodes or vertices} ($V$) and \emph{set of edges, which connects nodes} ($E$).
+The drawing is only a picture of these two lists; the same graph can be drawn in many different ways.
+Only the connections matter, not the positions of the dots or the lengths and shapes of the lines.
+\end{intuition}
+
+\begin{example}[Our running graph $G_0$]
+Throughout all three parts we will come back to the graph $G_0=(V,E)$ with
+\[
+V=\{a,b,c,d,e,f\},\qquad E=\bigl\{\edge ab,\edge ac,\edge bc,\edge be,\edge bf,\edge cf\bigr\}.
+\]
+\begin{center}
+\begin{tikzpicture}\GzeroBase\end{tikzpicture}
+\end{center}
+It has $|V|=6$ vertices and $|E|=6$ edges. Notice that vertex $d$ is not an endpoint of any edge: a vertex is allowed to
+exist without being connected to anything.
+\end{example}
+
+\paragraph{Different drawings, same graph.} The graph $G_0$ above could be redrawn with $a$ at the bottom and $f$ at the
+top; as long as $E$ is the same, it is still $G_0$. When we say two graphs ``look different but are the same'' we mean
+they have the same vertices and the same connections.
+
+% =====================================================================
+\section{Types of graphs}
+% =====================================================================
+Real situations need slightly different kinds of graphs. To choose the right kind, ask three questions:
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+  \item Do edges have a \emph{direction} (one-way) or not (two-way)?
+  \item Can there be \emph{several edges} between the same two vertices?
+  \item Can an edge connect a vertex \emph{to itself} (a \defn{loop})?
+\end{enumerate}
+
+\subsection{Undirected graphs}
+\begin{definition}[Simple graph]
+A \defn{simple graph} is an undirected graph in which each edge connects two \emph{different} vertices
+(no loops) and no two edges connect the same pair of vertices (no parallel edges). Thus $E$ is a set of
+2-element subsets $\edge uv$ with $u\neq v$.
+\end{definition}
+
+Our graph $G_0$ is simple. Another picture of a simple graph: friendships on a social network (you cannot be friends with yourself and being friends
+twice makes no sense).
+
+\begin{definition}[Multigraph]
+A \defn{multigraph} is an undirected graph in which \emph{multiple (parallel) edges} between the same two vertices
+are allowed, but loops are not.
+\end{definition}
+
+\emph{Example:} the vertices are cities and the edges are segments of major highways. Two different highways may join the
+same two cities, so we need parallel edges. The K\"onigsberg graph above is also a multigraph.
+
+\begin{definition}[Pseudograph]
+A \defn{pseudograph} is like a multigraph, but \emph{loops} (edges from a vertex to itself) are also allowed.
+\end{definition}
+
+\emph{Example:} a computer network where a ``loopback'' connection lets a computer send a message to itself.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+ % simple
+ \begin{scope}
+  \vtx{p1}{0,1.2}{}\vtx{p2}{1.6,1.2}{}\vtx{p3}{0,0}{}\vtx{p4}{1.6,0}{}
+  \draw[ed] (p1)--(p2) (p1)--(p3) (p2)--(p4) (p3)--(p4) (p1)--(p4);
+  \node at (0.8,-0.9) {\small simple};
+ \end{scope}
+ % multigraph
+ \begin{scope}[xshift=4.2cm]
+  \vtx{q1}{0,1.2}{}\vtx{q2}{1.6,1.2}{}\vtx{q3}{0,0}{}\vtx{q4}{1.6,0}{}
+  \draw[ed] (q1) to[bend left=20] (q2) (q1) to[bend right=20] (q2) (q1)--(q3) (q2)--(q4) (q3)--(q4);
+  \node at (0.8,-0.9) {\small multigraph};
+ \end{scope}
+ % pseudograph
+ \begin{scope}[xshift=8.4cm]
+  \vtx{r1}{0,1.2}{}\vtx{r2}{1.6,1.2}{}\vtx{r3}{0,0}{}\vtx{r4}{1.6,0}{}
+  \draw[ed] (r1) to[bend left=20] (r2) (r1) to[bend right=20] (r2) (r1)--(r3) (r3)--(r4);
+  \draw[ed] (r2) to[loop above,looseness=7] (r2);
+  \draw[ed] (r4) to[loop right,looseness=7] (r4);
+  \node at (0.8,-0.9) {\small pseudograph};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Directed graphs}
+\begin{definition}[Directed graph / digraph]
+A \defn{directed graph} $(V,E)$ consists of a set of vertices $V$ and a set $E$ of \defn{directed edges},
+each associated with an \emph{ordered} pair of vertices. The directed edge associated with the ordered pair $(u,v)$
+is said to \defn{start at $u$} and \defn{end at $v$}.
+\end{definition}
+
+The order matters: $(u,v)\ne(v,u)$. A directed edge is drawn as an arrow from $u$ to $v$. Loops are allowed, parallel edges
+(same ordered pair twice) are not. Typical use: ``one-way streets'', ``$a$ follows $b$'', ``web page $a$ links to $b$''.
+
+\begin{definition}[Directed multigraph]
+A \defn{directed multigraph} is a directed graph in which \emph{directed parallel edges} (several edges with the same
+initial and the same terminal vertex) are allowed.
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+ \begin{scope}
+  \vtx{p1}{0,1.2}{u}\vtx[below]{p2}{1.8,0}{v}\vtx{p3}{1.8,1.2}{w}
+  \draw[dir] (p1)--(p3); \draw[dir] (p3)--(p2); \draw[dir] (p2)--(p1);
+  \draw[dir] (p1) to[loop left,looseness=7] (p1);
+  \node at (0.9,-0.9) {\small directed graph};
+ \end{scope}
+ \begin{scope}[xshift=5cm]
+  \vtx{q1}{0,1.2}{u}\vtx[below]{q2}{1.8,0}{v}\vtx{q3}{1.8,1.2}{w}
+  \draw[dir] (q1) to[bend left=18] (q3); \draw[dir] (q1) to[bend right=18] (q3);
+  \draw[dir] (q3)--(q2); \draw[dir] (q2)--(q1);
+  \draw[dir] (q1) to[loop left,looseness=7] (q1);
+  \node at (0.9,-0.9) {\small directed multigraph};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Summary of the five types}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Type} & \textbf{Edge type} & \textbf{Multiple edges?} & \textbf{Loops?}\\
+\midrule
+Simple graph & undirected & No & No\\
+Multigraph & undirected & Yes & No\\
+Pseudograph & undirected & Yes & Yes\\
+Directed graph & directed & No & Yes\\
+Directed multigraph & directed & Yes & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Warning.} This terminology is not completely standardised: some books call every graph ``a graph'' and
+specify ``simple'' only when needed. In these notes we follow the table above, which is the convention of the textbook.
+Also, a simple graph is a special case of all the others: ``simple $\Rightarrow$ multigraph $\Rightarrow$ pseudograph'' and
+``directed graph $\Rightarrow$ directed multigraph''.
+
+\begin{example}[Choosing the right type]
+Which type of graph is best for each situation?
+\begin{enumerate}[label=(\alph*)]
+ \item Friendships on a social network where friendship is mutual.
+ \item Two cities connected by several different airlines' flights; we want one edge per flight and the flights are one-way.
+ \item Web pages, with an edge from $p$ to $q$ if $p$ contains a link to $q$ (a page can link to itself).
+ \item Computers connected by cables, where two computers may be connected by several cables.
+ \item ``$x$ follows $y$'' on a platform where you cannot follow yourself.
+\end{enumerate}
+\solution
+(a)~simple graph (undirected, no loops, no repeats).
+(b)~directed multigraph (flights have direction and parallel edges are needed).
+(c)~directed graph if we record only \emph{whether} a link exists, directed multigraph if we count each link separately; loops are allowed in both.
+(d)~multigraph (undirected, parallel edges, no loops).
+(e)~directed graph without loops (in fact a simple directed graph).
+\end{example}
+
+% =====================================================================
+\section{Graph models}
+% =====================================================================
+A \defn{graph model} is a graph built to represent a real-world situation. Choosing what the vertices and edges mean
+is the most important step. Here are four classical models.
+
+\subsection{Acquaintanceship graph}
+Represent whether two people know each other. Each person is a vertex; an \emph{undirected} edge joins two people who
+know each other. No multiple edges are used, and usually no loops (if we wanted to represent ``self-knowledge'' we could add
+loops). So this is a simple graph.
+
+\begin{example}
+Six people: Ali, Bina, Carl, Dina, Eli, Fay. Ali knows Bina, Carl and Dina; Bina knows Carl; Dina knows Eli; Fay knows nobody.
+\begin{center}
+\begin{tikzpicture}
+ \vtx{al}{0,1.3}{\text{Ali}}\vtx{bi}{2.2,1.3}{\text{Bina}}\vtx[below]{ca}{1.1,0}{\text{Carl}}
+ \vtx{di}{-2.2,0.5}{\text{Dina}}\vtx[below]{el}{-2.2,-0.7}{\text{Eli}}\vtx[right]{fa}{4.2,0.6}{\text{Fay}}
+ \draw[ed] (al)--(bi) (al)--(ca) (bi)--(ca) (al)--(di) (di)--(el);
+\end{tikzpicture}
+\end{center}
+Fay is an \emph{isolated} vertex: she knows nobody in the group (compare vertex $d$ of $G_0$).
+\end{example}
+
+\subsection{Influence graph}
+In an \defn{influence graph} each person is a vertex and a \emph{directed} edge $(a,b)$ means ``$a$ can influence $b$''. For
+example $(\text{Fred},\text{Brian})$ means Fred can influence Brian, but not necessarily the other way round. Because influence
+is not symmetric we need a directed graph.
+
+\begin{example}
+Construct an influence graph for the board members of a company if the President can influence the Director of Research and
+Development (R\&D), the Director of Marketing and the Director of Operations; the Director of R\&D can influence the Director of
+Operations; the Director of Marketing can influence the Director of Operations; and no one can influence, or be influenced by,
+the Chief Financial Officer (CFO).
+\solution
+There are five vertices: President (P), R\&D, Marketing (M), Operations (O), and CFO. The directed edges are
+$(P,R\&D)$, $(P,M)$, $(P,O)$, $(R\&D,O)$, $(M,O)$. The CFO has no edge at all, so is an isolated vertex.
+\begin{center}
+\begin{tikzpicture}
+ \node[vw] (P) at (0,0) {P}; \node[vw] (R) at (3,1.2) {R\&D}; \node[vw] (M) at (3,-1.2) {M};
+ \node[vw] (O) at (6,0) {O}; \node[vw] (C) at (8.2,0) {CFO};
+ \draw[dir] (P)--(R); \draw[dir] (P)--(M); \draw[dir] (P) to[bend left=0] (O);
+ \draw[dir] (R)--(O); \draw[dir] (M)--(O);
+\end{tikzpicture}
+\end{center}
+(We will use this graph again in Section~7 to count in-degrees and out-degrees.)
+\end{example}
+
+\subsection{Round-robin tournaments}
+A \defn{round-robin tournament} is a tournament in which each team plays every other team exactly once. We model it
+with a directed graph: each team is a vertex and $(a,b)$ is an edge if team $a$ beats team $b$. Since every pair plays once
+and a team does not play itself, this is a simple directed graph with no loops and no multiple edges. Because exactly one team wins each game,
+the number of edges equals the number of games.
+
+\begin{example}
+Four teams $T_1,\dots,T_4$. Results: $T_1$ beats $T_2,T_3,T_4$; $T_2$ beats $T_3$; $T_3$ beats $T_4$; $T_4$ beats $T_2$.
+\begin{center}
+\begin{tikzpicture}
+ \node[vw] (t1) at (0,1.8) {$T_1$}; \node[vw] (t2) at (3,1.8) {$T_2$};
+ \node[vw] (t3) at (3,0) {$T_3$}; \node[vw] (t4) at (0,0) {$T_4$};
+ \draw[dir] (t1)--(t2); \draw[dir] (t1)--(t3); \draw[dir] (t1)--(t4);
+ \draw[dir] (t2)--(t3); \draw[dir] (t3)--(t4); \draw[dir] (t4)--(t2);
+\end{tikzpicture}
+\end{center}
+$T_1$ is \emph{undefeated}: no edge ends at $T_1$. A team that loses every game would have no edge leaving it (``winless'').
+There are $\binom42=6$ games and we drew $6$ edges. In general $n$ teams play $n(n-1)/2$ games, which is also the number
+of edges of the complete graph $K_n$ in Part~2 (Section~9).
+\end{example}
+
+\subsection{Intersection graph}
+\begin{definition}[Intersection graph]
+The \defn{intersection graph} of a collection of sets $A_1,A_2,\dots,A_n$ has one vertex for each set, and an edge between
+the vertices of $A_i$ and $A_j$ ($i\neq j$) if and only if $A_i\cap A_j\neq\emptyset$.
+\end{definition}
+
+\begin{example}
+Let $A_1=\{0,2,4,6,8\}$, $A_2=\{0,1,2,3,4\}$, $A_3=\{1,3,5,7,9\}$, $A_4=\{5,6,7,8,9\}$, $A_5=\{0,1,8,9\}$.
+Check each pair:
+\[
+\begin{array}{lll}
+A_1\cap A_2=\{0,2,4\}\ (\text{edge}) & A_1\cap A_3=\emptyset\ (\text{no edge}) & A_1\cap A_4=\{6,8\}\ (\text{edge})\\
+A_1\cap A_5=\{0,8\}\ (\text{edge}) & A_2\cap A_3=\{1,3\}\ (\text{edge}) & A_2\cap A_4=\emptyset\ (\text{no edge})\\
+A_2\cap A_5=\{0,1\}\ (\text{edge}) & A_3\cap A_4=\{5,7,9\}\ (\text{edge}) & A_3\cap A_5=\{1,9\}\ (\text{edge})\\
+A_4\cap A_5=\{8,9\}\ (\text{edge}) &&
+\end{array}
+\]
+So only the pairs $\{A_1,A_3\}$ and $\{A_2,A_4\}$ are \emph{not} joined.
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+ \foreach \i/\ang in {1/90,2/18,3/-54,4/-126,5/162}{
+   \node[vw] (A\i) at (\ang:1.2) {$A_\i$};}
+ \draw[ed] (A1)--(A2) (A1)--(A4) (A1)--(A5) (A2)--(A3) (A2)--(A5) (A3)--(A4) (A3)--(A5) (A4)--(A5);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+Intersection graphs appear in practice, for example when the sets are the time intervals during which people use a room
+(two people conflict exactly when their intervals intersect).
+
+\subsection{More models at a glance}
+\begin{center}
+\begin{tabular}{p{4.2cm}p{4.2cm}p{4.2cm}}
+\toprule
+\textbf{Model} & \textbf{Vertices} & \textbf{Edges}\\
+\midrule
+Road map & cities / junctions & roads (multigraph or directed)\\
+The Web & web pages & hyperlinks (directed)\\
+Task scheduling & tasks & ``$x$ must precede $y$'' (directed)\\
+Chemical molecule & atoms & bonds\\
+Tournament & teams & ``beats'' (directed)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Basic terminology and the degree of a vertex}
+% =====================================================================
+\begin{definition}[Adjacency and incidence]
+Let $G$ be an undirected graph with edge set $E$, and let $e\in E$ be the pair $\edge uv$. Then:
+\begin{itemize}
+ \item $u$ and $v$ are \defn{adjacent} (also called \defn{neighbours}, or \defn{connected});
+ \item the edge $e$ is \defn{incident} with $u$ and $v$;
+ \item the edge $e$ \defn{connects} $u$ and $v$;
+ \item $u$ and $v$ are the \defn{endpoints} of $e$.
+\end{itemize}
+\end{definition}
+
+In $G_0$ the vertices $b$ and $e$ are adjacent (since $\edge be\in E$), but $a$ and $e$ are not.
+
+\begin{definition}[Degree]
+Let $G$ be an undirected graph and $v\in V$. The \defn{degree} of $v$, written $\deg(v)$, is the number of edges incident with
+$v$, \emph{except that a loop at $v$ is counted twice}.
+A vertex of degree $0$ is \defn{isolated}; a vertex of degree $1$ is \defn{pendant}.
+\end{definition}
+
+\begin{intuition}
+The degree counts the ``edge-ends'' touching a vertex. A loop has both of its ends at the same vertex, which is why it adds $2$.
+\end{intuition}
+
+\begin{example}[Degrees in $G_0$]
+Count the edges at each vertex of $G_0$ (Section~2):
+\[
+\deg(a)=2,\ \deg(b)=4,\ \deg(c)=3,\ \deg(d)=0,\ \deg(e)=1,\ \deg(f)=2.
+\]
+Here $d$ is an isolated vertex and $e$ is a pendant vertex.
+\end{example}
+
+\begin{example}[Degrees in a pseudograph]
+Consider the pseudograph $P$ below with vertices $a,b,c,d,e$: vertex $b$ has a loop; there are single edges
+$\edge ab,\edge ac,\edge ad,\edge bc,\edge bd$; and three parallel edges between $c$ and $d$; vertex $e$ has no edges.
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+ \vtx[above left]{a}{0,2}{a}\vtx[above right]{b}{2.4,2}{b}\vtx[below right]{c}{2.4,0}{c}\vtx[below left]{d}{0,0}{d}\vtx[right]{e}{4.2,1}{e}
+ \draw[ed] (a)--(b) (a)--(c) (a)--(d) (b)--(c) (b)--(d);
+ \draw[ed] (c) to[bend left=22] (d) (c)--(d) (c) to[bend right=22] (d);
+ \draw[ed] (b) to[loop above,looseness=7] (b);
+\end{tikzpicture}
+\end{center}
+\solution
+\[
+\deg(a)=3,\quad \deg(b)=\underbrace{2}_{\text{loop}}+3=5,\quad \deg(c)=2+3=5,\quad \deg(d)=2+3=5,\quad \deg(e)=0.
+\]
+So $e$ is isolated. The sum of the degrees is $3+5+5+5+0=18$, and there are $9$ edges (one loop, five single edges, three parallel edges).
+Notice $18=2\cdot 9$; this is no accident, as the next section shows.
+\end{example}
+
+% =====================================================================
+\section{The handshaking theorem}
+% =====================================================================
+\begin{theorem}[Handshaking theorem]
+Let $G=(V,E)$ be an undirected graph (simple, multi-, or pseudograph). Then
+\[
+\sum_{v\in V}\deg(v)\;=\;2\,|E|.
+\]
+\end{theorem}
+
+\begin{proof}
+Every edge has two ends (a loop has both ends at the same vertex). When we add up all degrees, each end of each edge is
+counted exactly once, at the vertex where it lies. Hence every edge contributes exactly $2$ to the sum, and the sum is $2|E|$.
+\end{proof}
+
+\begin{intuition}[Why the name?]
+At a party, if everybody counts the number of hands they shook and we add all the counts, every handshake is counted twice
+(once by each person). So the total is twice the number of handshakes.
+\end{intuition}
+
+\textbf{Check with our graphs.}
+For $G_0$: $2+4+3+0+1+2=12=2\cdot6$. For the pseudograph $P$ of Section~5: $18=2\cdot9$. For the K\"onigsberg graph:
+$5+3+3+3=14=2\cdot 7$, and indeed there are $7$ bridges.
+
+\begin{theorem}[Number of odd vertices]
+Every undirected graph has an \emph{even} number of vertices of odd degree.
+\end{theorem}
+
+\begin{proof}
+Let $V_1$ be the set of vertices of even degree and $V_2$ the set of vertices of odd degree. Then
+\[
+2|E|=\sum_{v\in V}\deg(v)=\sum_{v\in V_1}\deg(v)+\sum_{v\in V_2}\deg(v).
+\]
+The left side is even, and the first sum on the right is even (a sum of even numbers). Therefore the second sum
+$\sum_{v\in V_2}\deg(v)$ must also be even. But it is a sum of \emph{odd} numbers, and a sum of odd numbers is even only if
+it has an even number of terms. Hence $|V_2|$ is even.
+\end{proof}
+
+This explains Euler's solution: in the K\"onigsberg graph there are four odd vertices (an even number, as the theorem
+predicts), but a closed walk using every bridge once needs \emph{all} degrees to be even.
+
+\begin{example}[Using the theorem]
+\begin{enumerate}[label=(\alph*)]
+ \item How many edges are there in a graph with $10$ vertices, each of degree $6$?
+ \item Is it possible that $9$ people at a party each shake hands with exactly $5$ others?
+ \item Does a simple graph with degrees $3,3,1,1$ exist?
+\end{enumerate}
+\solution
+(a)~$2|E|=10\cdot6=60$, so $|E|=30$.
+(b)~The sum of degrees would be $9\cdot5=45$, which is odd, but it must equal $2|E|$, an even number. Impossible.
+Equivalently, there would be $9$ vertices of odd degree, an odd number.
+(c)~The sum is $8$, so the handshaking theorem alone does not forbid it ($|E|=4$). But in a simple graph on $4$ vertices a vertex of degree $3$
+is adjacent to \emph{all} the others, so both degree-$3$ vertices are adjacent to everybody; then every vertex has degree at least $2$,
+contradicting the degrees $1$. So no such simple graph exists. \emph{Lesson:} an even degree sum is necessary, but not always sufficient.
+\end{example}
+
+\begin{definition}[Regular graph]
+A graph is \defn{$k$-regular} if every vertex has degree $k$. By the handshaking theorem a $k$-regular graph on $n$ vertices
+has exactly $nk/2$ edges. (Part~2 will show that the complete graph $\Kn n$ is $(n-1)$-regular and the cycle $C_n$ is $2$-regular.)
+\end{definition}
+
+% =====================================================================
+\section{Degrees in directed graphs}
+% =====================================================================
+In a directed graph the edges have a direction, so we count them separately.
+
+\begin{definition}[Directed degrees]
+Let $(u,v)$ be an edge of a directed graph $G$. We call $u$ the \defn{initial vertex} and $v$ the \defn{terminal} (end) vertex of
+$(u,v)$. For a vertex $v$:
+\begin{itemize}
+ \item the \defn{in-degree} $\indeg(v)$ is the number of edges with $v$ as their terminal vertex (edges \emph{arriving} at $v$);
+ \item the \defn{out-degree} $\outdeg(v)$ is the number of edges with $v$ as their initial vertex (edges \emph{leaving} $v$);
+ \item the \defn{degree} of $v$ is $\deg(v)=\indeg(v)+\outdeg(v)$.
+\end{itemize}
+A loop at $v$ has the same initial and terminal vertex, so it contributes $1$ to \emph{both} $\indeg(v)$ and $\outdeg(v)$.
+\end{definition}
+
+\begin{example}[Round-robin and influence graphs]
+In a tournament graph, $\outdeg(T)$ is the number of wins of team $T$ and $\indeg(T)$ is its number of losses. In the
+four-team tournament of Section~4:
+\begin{center}
+\begin{tabular}{c|cccc}
+ & $T_1$ & $T_2$ & $T_3$ & $T_4$\\\hline
+$\outdeg$ (wins) & 3 & 1 & 1 & 1\\
+$\indeg$ (losses) & 0 & 2 & 2 & 2
+\end{tabular}
+\end{center}
+In the board-member influence graph, $\outdeg(P)=3$, $\indeg(O)=3$ and the CFO has $\indeg=\outdeg=0$.
+\end{example}
+
+\begin{example}[A larger digraph]
+The table gives the in-degree and out-degree of each vertex of a digraph $G$ with vertices $a,\dots,f$.
+\begin{center}
+\begin{tabular}{c|cccccc|c}
+$v$ & $a$ & $b$ & $c$ & $d$ & $e$ & $f$ & total\\\hline
+$\outdeg(v)$ & 4 & 1 & 2 & 2 & 3 & 0 & 12\\
+$\indeg(v)$ & 2 & 2 & 3 & 2 & 3 & 0 & 12
+\end{tabular}
+\end{center}
+Both columns add up to $12$, which is the number of edges. This is exactly what the following theorem predicts. (Vertex $f$ is isolated.)
+\end{example}
+
+\begin{theorem}
+Let $G=(V,E)$ be a directed graph. Then
+\[
+\sum_{v\in V}\indeg(v)\;=\;\sum_{v\in V}\outdeg(v)\;=\;|E|.
+\]
+\end{theorem}
+
+\begin{proof}
+Each directed edge has exactly one initial vertex and exactly one terminal vertex. So it contributes exactly $1$ to the total of
+the in-degrees and exactly $1$ to the total of the out-degrees. Both totals therefore equal $|E|$.
+\end{proof}
+
+\begin{intuition}
+Think of money transfers between people: the total amount \emph{sent} equals the total amount \emph{received}.
+\end{intuition}
+
+Notice the connection with the undirected theorem: if we ignore directions, $\sum\deg(v)=\sum(\indeg(v)+\outdeg(v))=2|E|$, which is the
+handshaking theorem again.
+
+% =====================================================================
+\section{Exercises and summary of Part 1}
+% =====================================================================
+\subsection*{Practice problems}
+\begin{enumerate}
+ \item Classify each: (a) airline routes where each flight is one-way and several airlines fly the same route;
+ (b) Facebook friendships; (c) a road network in which a roundabout lets cars return to their entry junction.
+ \item A graph has vertices $1,\dots,5$ and edges $\edge12,\edge13,\edge23,\edge34,\edge34$ (the edge $\edge34$ appears twice) and a loop at $5$.
+ Find the type of graph, all degrees, and verify the handshaking theorem.
+ \item A graph has $5$ vertices with degrees $4,4,3,3,2$. How many edges does it have?
+ \item Is there a graph with $7$ vertices, each of degree $3$?
+ \item A digraph has edges $(a,b),(a,c),(b,c),(c,a),(c,c)$. Find $\indeg$ and $\outdeg$ of each vertex and check the theorem of Section~7.
+ \item Build the intersection graph of $A_1=\{1,2\}$, $A_2=\{2,3\}$, $A_3=\{3,4\}$, $A_4=\{5\}$.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+ \item (a) directed multigraph; (b) simple graph; (c) directed graph with a loop (directed multigraph if several roads join the same junctions).
+ \item Pseudograph (multiple edges and a loop). $\deg(1)=2,\ \deg(2)=2,\ \deg(3)=4,\ \deg(4)=2,\ \deg(5)=2$; sum $=12=2\cdot6$ edges.
+ \item The sum is $16$, so $|E|=8$.
+ \item No: $7\cdot3=21$ is odd.
+ \item $\outdeg:\ a=2,b=1,c=2$; $\indeg:\ a=1,b=1,c=3$; both sums are $5=|E|$.
+ \item Edges: $A_1A_2$ (share $2$), $A_2A_3$ (share $3$). $A_4$ is isolated (it shares nothing). A path $A_1-A_2-A_3$ plus an isolated vertex.
+\end{enumerate}
+
+\subsection*{Textbook exercises (Chapter 10)}
+\begin{itemize}
+ \item Section 10.1: Questions 1, 3, 4, 5, 6, 7, 8, 9, 13, 16, 19, 21, 22.
+% \item Section 10.2: Questions 1, 2, 3, 4, 7, 8, 9, 10, 21, 22, 23, 24, 27.
+ %\item Section 10.3: Questions 1--8, 10--24, 26, 27.
+\end{itemize}
+
+\begin{summarybox}[Summary of Part 1]
+\begin{itemize}
+ \item A graph $G=(V,E)$ is a set of vertices and a set of edges; edges are unordered pairs (undirected) or ordered pairs (directed).
+ \item Five types: simple, multi-, pseudo-, directed graph, directed multigraph --- decided by direction, parallel edges and loops.
+ \item Graph models: acquaintanceship (undirected), influence (directed), round-robin tournaments (directed), intersection graphs.
+ \item $\deg(v)$ counts incident edges (loops twice). \textbf{Handshaking:} $\sum_v\deg(v)=2|E|$, so the number of odd-degree vertices is even.
+ \item Directed graphs: $\sum\indeg(v)=\sum\outdeg(v)=|E|$.
+\end{itemize}
+\textbf{Next (Part 2):} complete graphs, cycles, wheels and bipartite graphs; how to store a graph (adjacency list/matrix, incidence matrix);
+paths, circuits, distance and eccentricity.
+\end{summarybox}
+
+\end{document}

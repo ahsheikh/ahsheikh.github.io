@@ -1,0 +1,17 @@
+\contentsline {section}{\numberline {1}Why study graphs?}{1}{section.1}%
+\contentsline {section}{\numberline {2}What is a graph?}{2}{section.2}%
+\contentsline {paragraph}{Different drawings, same graph.}{3}{section*.3}%
+\contentsline {section}{\numberline {3}Types of graphs}{3}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Undirected graphs}{3}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Directed graphs}{4}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Summary of the five types}{4}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Graph models}{5}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Acquaintanceship graph}{5}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Influence graph}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Round-robin tournaments}{6}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Intersection graph}{6}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}More models at a glance}{7}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Basic terminology and the degree of a vertex}{7}{section.5}%
+\contentsline {section}{\numberline {6}The handshaking theorem}{8}{section.6}%
+\contentsline {section}{\numberline {7}Degrees in directed graphs}{9}{section.7}%
+\contentsline {section}{\numberline {8}Exercises and summary of Part 1}{11}{section.8}%

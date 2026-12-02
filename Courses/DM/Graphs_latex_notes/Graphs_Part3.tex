@@ -1,0 +1,662 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+%  Shared preamble -- identical in all three parts of the notes
+% ---------------------------------------------------------------
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{forest}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------- notation used in all three parts ----------
+\newcommand{\V}{V}
+\newcommand{\E}{E}
+\renewcommand{\deg}{\operatorname{deg}}          % deg(v)
+\newcommand{\indeg}{\deg^{-}}                  % in-degree
+\newcommand{\outdeg}{\deg^{+}}                 % out-degree
+\newcommand{\dist}{d}                          % graph distance
+\newcommand{\ecc}{\operatorname{ecc}}          % eccentricity
+\newcommand{\rad}{\operatorname{rad}}          % radius
+\newcommand{\diam}{\operatorname{diam}}        % diameter
+\newcommand{\edge}[2]{\{#1,#2\}}               % undirected edge
+\newcommand{\arc}[2]{(#1,#2)}                  % directed edge
+\newcommand{\Kn}[1]{K_{#1}}
+\newcommand{\defn}[1]{\textbf{\textcolor{blue!55!black}{#1}}} % term being defined
+
+% ---------- picture styles ----------
+\tikzset{
+  v/.style={circle,fill=blue!60!black,inner sep=1.6pt},
+  vh/.style={circle,fill=red!70!black,inner sep=1.6pt},
+  vw/.style={circle,draw=blue!60!black,fill=white,thick,minimum size=17pt,inner sep=0pt},
+  ed/.style={thick,black!80},
+  dir/.style={thick,black!80,-{Stealth[length=2.6mm]}},
+  every label/.style={font=\small},
+}
+% \vtx[label position]{name}{coordinates}{label text}
+\newcommand{\vtx}[4][above]{\node[v,label=#1:$#4$] (#2) at (#3) {};}
+
+% ---------- coloured boxes (one shared counter, numbered by section) ----------
+\tcbset{boxsep=3pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+        fonttitle=\bfseries\small,breakable,enhanced jigsaw,
+        before skip=9pt,after skip=9pt}
+\newtcolorbox[auto counter,number within=section]{definition}[1][]{%
+  colback=blue!4,colframe=blue!60!black,
+  title={Definition~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox[use counter from=definition]{theorem}[1][]{%
+  colback=red!4,colframe=red!65!black,
+  title={Theorem~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox[use counter from=definition]{example}[1][]{%
+  colback=green!5,colframe=green!45!black,
+  title={Example~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox{intuition}[1][Intuition]{%
+  colback=yellow!10,colframe=orange!70!black,title={#1}}
+\newtcolorbox{summarybox}[1][Summary]{%
+  colback=black!4,colframe=black!60,title={#1}}
+\newcommand{\solution}{\par\smallskip\textbf{Solution.}\ }
+
+% ---------- roadmap of the three parts ----------
+\newcommand{\roadmap}[1]{%
+\begin{tcolorbox}[colback=black!3,colframe=black!50,title={Where this part fits},
+                  before skip=6pt,after skip=10pt]
+\small
+\begin{tabular}{@{}l p{0.78\textwidth}@{}}
+\ifnum#1=1 \textbf{$\blacktriangleright$ Part 1} \else Part 1 \fi &
+ \ifnum#1=1 \textbf{Graphs and their types, graph models, degree, handshaking theorem (Sections 1--8)} \else Graphs and their types, graph models, degree, handshaking theorem (Sections 1--8) \fi\\
+\ifnum#1=2 \textbf{$\blacktriangleright$ Part 2} \else Part 2 \fi &
+ \ifnum#1=2 \textbf{Special graphs, bipartite graphs, representations, paths, distance (Sections 9--15)} \else Special graphs, bipartite graphs, representations, paths, distance (Sections 9--15) \fi\\
+\ifnum#1=3 \textbf{$\blacktriangleright$ Part 3} \else Part 3 \fi &
+ \ifnum#1=3 \textbf{Trees, forests, rooted trees, traversals, search trees, expression trees (Sections 16--23)} \else Trees, forests, rooted trees, traversals, search trees, expression trees (Sections 16--23) \fi\\
+\end{tabular}
+\end{tcolorbox}}
+
+% ---------- running header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyhead[L]{\small  Graphs}
+\fancyhead[R]{\small\thispart}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- the running example graph G_0 (used in all three parts) ----------
+% V = {a,b,c,d,e,f},  E = {ab, ac, bc, be, bf, cf}   (d is isolated)
+\newcommand{\GzeroBase}{%
+  \vtx{a}{0,1.4}{a}\vtx{b}{1.8,1.4}{b}\vtx[below left]{c}{0.2,0}{c}
+  \vtx{e}{3.6,1.4}{e}\vtx[below]{f}{1.8,0}{f}\vtx[right]{d}{3.6,0}{d}
+  \draw[ed] (a)--(b) (a)--(c) (b)--(c) (b)--(e) (b)--(f) (c)--(f);}
+\newcommand{\thispart}{Part 3 of 3}
+
+% ---- tree drawing styles (used only in this part) ----
+\forestset{tn/.style={for tree={circle,draw=blue!60!black,fill=white,thick,inner sep=0pt,
+  minimum size=15pt,s sep=7pt,l sep=13pt,font=\small}}}
+\forestset{tl/.style={for tree={draw=none,fill=none,inner sep=1pt,s sep=9pt,l sep=13pt,font=\small}}}
+\forestset{ord/.style={label={[font=\scriptsize,red!70!black]above right:#1}}}
+
+\begin{document}
+\setcounter{section}{15}   % Part 2 ended with Section 15
+
+\begin{center}
+{\LARGE\bfseries Discrete Mathematics}\\[4pt]
+{\Large Graphs --- Part 3: Trees}\\[2pt]
+{\large Lecture 3 of 3}
+\end{center}
+
+\roadmap{3}
+
+\noindent\textbf{Recall from Parts 1 and 2.} A graph has vertices and edges; the degree sum is $2|E|$ (Section~6); a \emph{path} is a walk along edges,
+a \emph{circuit} is a path that returns to its start, and a graph is \emph{connected} if any two vertices are joined by a path (Section~13);
+the \emph{distance} $\dist(u,v)$ is the length of a shortest path (Section~14). In this part we study the connected graphs that
+contain no circuits at all: \defn{trees}. They are the most widely used graphs in computer science (file systems, search structures,
+parsing of expressions, decision processes, \dots).
+
+\tableofcontents
+
+% =====================================================================
+\section{From connectivity to trees}
+% =====================================================================
+Before defining trees we need one precise notion of ``a circuit with nothing wasted''.
+
+\begin{definition}[Simple circuit]
+A \defn{simple circuit} (or \defn{cycle}) is a circuit of length at least $3$ (in a simple graph) in which no edge is used twice and no vertex is visited
+twice, except that the first and the last vertex are the same. For example the cycle graph $C_n$ of Section~9 is itself a simple circuit.
+\end{definition}
+
+\begin{example}[Recap with $G_0$]
+In our running graph $G_0$ (Section~2) the path $a,b,c,a$ uses the edges $\edge ab,\edge bc,\edge ca$, so it is a simple circuit of length $3$ (a triangle).
+So $G_0$ contains circuits. Also, $G_0$ is not connected, because the vertex $d$ is isolated (Section~13).
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+ \GzeroBase
+ \draw[red!70!black,line width=1.6pt] (a)--(b)--(c)--(a);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+A graph that is \emph{connected} and \emph{has no simple circuits} is exactly what we call a tree. A graph with no simple circuits that is not necessarily
+connected is a forest. We look at both now.
+
+% =====================================================================
+\section{Trees and forests}
+% =====================================================================
+\begin{definition}[Tree]
+A \defn{tree} is an undirected graph $T$ such that
+\begin{enumerate}[label=(\roman*)]
+ \item $T$ is connected, and
+ \item $T$ has no simple circuits.
+\end{enumerate}
+\end{definition}
+
+A tree cannot contain multiple edges or loops (a pair of parallel edges, or a loop, is itself a circuit). So \textbf{every tree is a simple graph}.
+
+\begin{example}[Which of these graphs are trees?]
+Four graphs on the vertices $a,b,c,d,e,f$:
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+ \begin{scope}
+  \vtx{a}{1,2}{a}\vtx{b}{0,1}{b}\vtx{c}{2,1}{c}\vtx[below]{d}{1.4,0}{d}\vtx[below]{e}{2.6,0}{e}\vtx[below]{f}{0.4,0}{f}
+  \draw[ed] (a)--(b) (a)--(c) (a)--(d) (d)--(e) (d)--(f);\node at (1.3,-1) {$G_1$};
+ \end{scope}
+ \begin{scope}[xshift=4.3cm]
+  \vtx{a}{0,1}{a}\vtx{b}{1.2,1}{b}\vtx{c}{2.4,1}{c}\vtx[below]{d}{1.2,0}{d}\vtx[below]{e}{2.4,0}{e}\vtx[below]{f}{3.4,0}{f}
+  \draw[ed] (a)--(b) (b)--(c) (b)--(d) (d)--(e) (e)--(f);\node at (1.7,-1) {$G_2$};
+ \end{scope}
+ \begin{scope}[xshift=9cm]
+  \vtx{a}{0,1}{a}\vtx{b}{1.2,1}{b}\vtx{c}{2.4,1}{c}\vtx[below]{d}{1.2,0}{d}\vtx[below]{e}{2.4,0}{e}\vtx[below]{f}{3.4,0}{f}
+  \draw[ed] (a)--(b) (b)--(c) (c)--(a) (c)--(d) (d)--(e) (e)--(f);\node at (1.7,-1) {$G_3$};
+ \end{scope}
+ \begin{scope}[xshift=13.2cm]
+  \vtx{a}{0,1}{a}\vtx{b}{1,1}{b}\vtx{c}{2,1}{c}\vtx[below]{d}{0,0}{d}\vtx[below]{e}{1,0}{e}\vtx[below]{f}{2,0}{f}
+  \draw[ed] (a)--(b) (b)--(c) (d)--(e) (e)--(f);\node at (1,-1) {$G_4$};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+\solution
+$G_1$ and $G_2$ are trees: both are connected and have no simple circuits.
+$G_3$ is \emph{not} a tree because $a,b,c,a$ is a simple circuit (a triangle).
+$G_4$ is \emph{not} a tree because it is not connected (no path from $a$ to $d$); it has two components, each of which is a tree.
+\end{example}
+
+\subsection{Important facts about trees}
+\begin{theorem}[Edges of a tree]
+A tree with $n$ vertices has exactly $n-1$ edges.
+\end{theorem}
+
+\begin{proof}
+First we show: \emph{a tree with at least $2$ vertices has a vertex of degree $1$ (a leaf).} Take a longest simple path $v_0,v_1,\dots,v_k$ ($k\ge1$).
+If $v_0$ had a neighbour outside the path, we could extend the path, contradicting maximality. If $v_0$ were adjacent to some $v_i$ with $i\ge2$, we
+would get a simple circuit $v_0,v_1,\dots,v_i,v_0$, impossible in a tree. So the only neighbour of $v_0$ is $v_1$ and $\deg(v_0)=1$.
+Now we prove the theorem by induction on $n$. For $n=1$ there are $0$ edges. For $n\ge2$ remove a leaf together with its one edge: what remains is still connected and
+has no simple circuit, i.e.\ a tree with $n-1$ vertices, which by induction has $n-2$ edges. Adding back the leaf gives $n-1$ edges.
+\end{proof}
+
+\begin{intuition}
+A tree is the ``cheapest'' way to keep $n$ vertices connected: with fewer than $n-1$ edges the graph is disconnected, with more it must contain a circuit.
+\end{intuition}
+
+We also state (without proof) that for a graph $T$ with $n$ vertices these are equivalent: \emph{(a)} $T$ is a tree; \emph{(b)} between any two vertices there is exactly one simple path;
+\emph{(c)} $T$ is connected and has $n-1$ edges; \emph{(d)} $T$ has no simple circuits and has $n-1$ edges. Also, every tree with at least two vertices has \emph{at least two} leaves (the two ends of a longest path).
+
+\begin{example}[Using handshaking on a tree]
+A tree has two vertices of degree $3$, one vertex of degree $2$, and all other vertices have degree $1$. How many vertices does it have?
+\solution Let $L$ be the number of leaves, so $n=3+L$. A tree has $n-1=L+2$ edges, so by the handshaking theorem (Section~6)
+$\sum\deg=2(L+2)$. The degrees add up to $3+3+2+L=8+L$. Hence $8+L=2L+4$, so $L=4$ and $n=7$ (with $6$ edges).
+\end{example}
+
+\begin{example}[Making a tree out of $G_0$]
+$G_0$ has the triangles $abc$ and $bcf$, so it is not a tree. Remove the isolated vertex $d$ and the two edges $\edge bc$ and $\edge cf$.
+What remains is $T_0$ with $V=\{a,b,c,e,f\}$ and $E=\{\edge ab,\edge ac,\edge be,\edge bf\}$: five vertices, four edges, connected, no circuit. So $T_0$ is a tree. (It is a subgraph of $G_0$ in the sense of Section~11.)
+\begin{center}
+\begin{tikzpicture}
+ \vtx{a}{0,1.4}{a}\vtx{b}{1.8,1.4}{b}\vtx[below left]{c}{0.2,0}{c}\vtx{e}{3.6,1.4}{e}\vtx[below]{f}{1.8,0}{f}
+ \draw[ed] (a)--(b) (a)--(c) (b)--(e) (b)--(f);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+\subsection{Forests}
+\begin{definition}[Forest]
+A \defn{forest} is an undirected graph with no simple circuits (it is \emph{not necessarily connected}). The connected components of a forest are trees.
+\end{definition}
+
+A forest with $n$ vertices and $c$ components (trees) has $n-c$ edges (add the edge counts $n_i-1$ of the $c$ trees). For example, if we only remove the edges
+$\edge bc$ and $\edge cf$ from $G_0$ (and keep $d$), we get a forest with two components: the tree $T_0$ above and the single vertex $d$ (a tree with one vertex); $n=6,\ c=2$, so $4$ edges.
+The graph $G_4$ of the previous example is also a forest.
+
+\begin{center}
+\begin{forest} tn
+[a [b][c]]
+\end{forest}\qquad
+\begin{forest} tn
+[d [e [g]] [f]]
+\end{forest}\qquad
+\begin{forest} tn
+[h]
+\end{forest}
+\quad \emph{a forest with three components}
+\end{center}
+
+% =====================================================================
+\section{Rooted trees}
+% =====================================================================
+\begin{definition}[Rooted tree]
+A \defn{rooted tree} is a tree in which one vertex has been designated as the \defn{root} and every edge is directed away from the root.
+\end{definition}
+
+Any tree becomes a rooted tree once we choose a root. The \emph{same} tree rooted at different vertices looks different. Take the tree $T_0$ of the previous section:
+\begin{center}
+\begin{forest} tn
+[b [a [c]] [e] [f]]
+\end{forest}
+\qquad\qquad
+\begin{forest} tn
+[c [a [b [e][f]]]]
+\end{forest}
+\\[2pt] \small $T_0$ with root $b$ \hspace{4cm} $T_0$ with root $c$
+\end{center}
+
+\subsection{Terminology}
+Rooted trees are drawn with the root at the top and the edges pointing downwards, which is why we use family words. Throughout the rest of this part we use the following tree~$T$ (rooted at $a$) as the main example.
+\begin{center}
+\begin{forest} tn, for tree={s sep=11pt}
+[a [b [e [j][k [n][o][p]]] [f]] [c] [d [g [l][m]] [h][i]]]
+\end{forest}
+\end{center}
+
+\begin{definition}[Family terminology]
+Let $T$ be a rooted tree.
+\begin{itemize}
+ \item If $v$ is a vertex other than the root, the \defn{parent} of $v$ is the unique vertex $u$ such that there is a directed edge from $u$ to $v$.
+ When $u$ is the parent of $v$, $v$ is called a \defn{child} of $u$.
+ \item Vertices with the same parent are called \defn{siblings}.
+ \item The \defn{ancestors} of a vertex $v$ (other than the root) are the vertices on the path from the root to $v$, excluding $v$ itself and including the root
+ (its parent, its parent's parent, and so on up to the root).
+ \item The \defn{descendants} of a vertex $v$ are the vertices that have $v$ as an ancestor.
+ \item A vertex is a \defn{leaf} if it has no children. Vertices that have children are \defn{internal vertices}. The root is internal, unless it is the only vertex, in which case it is a leaf.
+ \item If $a$ is a vertex of the tree, the \defn{subtree} with $a$ as its root is the subgraph consisting of $a$, all its descendants, and all edges incident to these descendants.
+\end{itemize}
+\end{definition}
+
+\begin{example}[Reading the tree $T$]
+In the rooted tree $T$ above (root $a$), find the parent of $c$, the children of $g$, the siblings of $h$, all ancestors of $e$, all descendants of $b$, all internal vertices and all leaves. What is the subtree rooted at $g$?
+\solution
+\begin{itemize}
+ \item Parent of $c$: $a$.
+ \item Children of $g$: $l$ and $m$.
+ \item Siblings of $h$: $g$ and $i$ (they share the parent $d$).
+ \item Ancestors of $e$: $b$ and $a$ (the path from the root is $a,b,e$).
+ \item Descendants of $b$: $e,f,j,k,n,o,p$.
+ \item Internal vertices: $a,b,d,e,g,k$ (each has children).
+ \item Leaves: $c,f,h,i,j,l,m,n,o,p$.
+ \item The subtree rooted at $g$ consists of the vertices $g,l,m$ and the edges $\edge gl,\edge gm$.
+\end{itemize}
+Check: $6$ internal $+\ 10$ leaves $=16$ vertices, and $15$ edges $=16-1$, as the theorem on edges of a tree requires.
+\end{example}
+
+% =====================================================================
+\section{$m$-ary trees, levels, height and balance}
+% =====================================================================
+\begin{definition}[$m$-ary tree]
+A rooted tree is an \defn{$m$-ary tree} if every internal vertex has \emph{at most} $m$ children. It is a \defn{full $m$-ary tree} if every internal vertex has \emph{exactly} $m$ children.
+An $m$-ary tree with $m=2$ is a \defn{binary tree}.
+\end{definition}
+
+The tree $T$ of Section~18 is a $3$-ary tree (no vertex has more than $3$ children) but it is not full (for example $b$ has only $2$ children).
+
+\begin{definition}[Level and height]
+The \defn{level} of a vertex $v$ in a rooted tree is the length of the unique path from the root to $v$. The level of the root is $0$.
+The \defn{height} of a rooted tree is the maximum level of its vertices, i.e.\ the length of the longest path from the root to any vertex.
+\end{definition}
+
+\begin{intuition}
+This is the distance of Section~14, measured from the root: $\operatorname{level}(v)=\dist(\text{root},v)$, and the height is the \emph{eccentricity of the root}.
+\end{intuition}
+
+\begin{example}[Levels and height of $T$]
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Level & Vertices\\\midrule
+0 & $a$\\ 1 & $b,c,d$\\ 2 & $e,f,g,h,i$\\ 3 & $j,k,l,m$\\ 4 & $n,o,p$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest level is $4$, so the height of $T$ is $4$. For $T_0$ rooted at $b$ the height is $2$, but rooted at $c$ it is $3$: the height depends on the root.
+\end{example}
+
+\subsection{Counting vertices and leaves}
+\begin{theorem}[Full $m$-ary trees]
+A full $m$-ary tree with $i$ internal vertices has $n=mi+1$ vertices and $l=(m-1)i+1$ leaves.
+\end{theorem}
+\begin{proof}
+Every vertex except the root is the child of exactly one internal vertex, and each internal vertex has exactly $m$ children, so there are $mi$ non-root vertices and $n=mi+1$.
+Since $n=i+l$ (every vertex is internal or a leaf), $l=n-i=mi+1-i=(m-1)i+1$.
+\end{proof}
+
+\begin{theorem}[Leaves and height]
+An $m$-ary tree of height $h$ has at most $m^h$ leaves.
+\end{theorem}
+\noindent (Level $k$ has at most $m^k$ vertices, so the bottom level has at most $m^h$; hence a tree with $l$ leaves has height $h\ge\lceil\log_m l\rceil$.)
+
+\begin{example}[Using the formulas]
+\begin{enumerate}[label=(\alph*)]
+ \item A full binary tree has $10$ internal vertices. Its number of vertices is $2\cdot10+1=21$ and its number of leaves is $11$.
+ \item A single-elimination tournament with $16$ players is a full binary tree whose leaves are the players ($l=16$, $m=2$). Then $i=l-1=15$: there are $15$ games.
+ \item Can a full $3$-ary tree have $100$ leaves? We would need $100=2i+1$, so $i=49.5$: not an integer. Impossible.
+ \item A binary tree of height $3$ has at most $2^3=8$ leaves.
+\end{enumerate}
+\end{example}
+
+\subsection{Balanced trees}
+\begin{definition}[Balanced tree]
+A rooted $m$-ary tree of height $h$ is \defn{balanced} if all its leaves are at level $h$ or $h-1$.
+\end{definition}
+
+\begin{example}
+\begin{center}
+\begin{forest} tn
+[r [x [p][q]] [y [s][w]]]
+\end{forest}
+\qquad
+\begin{forest} tn
+[r [x [p][q]] [y [s [t][u]] [w]]]
+\end{forest}
+\qquad
+\begin{forest} tn
+[r [x] [y [s [t][u]] [w]]]
+\end{forest}
+\\[2pt]\small $T_1$ \hspace{3.4cm} $T_2$ \hspace{3.9cm} $T_3$
+\end{center}
+$T_1$ has height $2$ and all leaves at level $2$: balanced. $T_2$ has height $3$; its leaves $p,q,w$ are at level $2$ and $t,u$ at level $3$: balanced.
+$T_3$ has height $3$ but the leaf $x$ is at level $1$, which is neither $3$ nor $2$: \emph{not} balanced. The tree $T$ of Section~18 is not balanced either (its leaves are at levels $1,2,3,4$).
+\end{example}
+
+Balanced trees are the ones with the smallest possible height for the number of vertices they hold, which is why they give fast searching (Section~21).
+
+% =====================================================================
+\section{Ordered rooted trees and tree traversal}
+% =====================================================================
+\begin{definition}[Ordered rooted tree]
+An \defn{ordered rooted tree} is a rooted tree in which the children of every internal vertex are ordered. In a drawing with the root at the top, the children of a vertex are shown from left to right.
+\end{definition}
+
+For an ordered tree we can give every vertex an \defn{address} (the ``universal address system''): label the root $0$; label its $k$ children $1,2,\dots,k$ from left to right; if a vertex has address $A$, label its children $A.1,A.2,\dots$ from left to right.
+\begin{center}
+\begin{forest} tn
+[0 [1 [{1.1}][{1.2}][{1.3}]] [2] [3 [{3.1} [{3.1.1}][{3.1.2}]] [{3.2}]] [4 [{4.1}]]]
+\end{forest}
+\end{center}
+The \emph{lexicographic} order of the addresses (as with words in a dictionary) lists the vertices in the order $0,1,1.1,1.2,1.3,2,3,3.1,3.1.1,3.1.2,3.2,4,4.1$. This is the first of the three traversal orders below.
+
+\subsection{Traversal}
+Ordered rooted trees are often used to store information. \defn{Tree traversal} is the procedure of visiting the vertices of the tree, in some systematic order, to read the information stored in them. Three orders are used most often:
+\defn{preorder}, \defn{inorder} and \defn{postorder}. All three are defined recursively, using the subtrees $T_1,\dots,T_n$ of the root $r$ (from left to right).
+
+\begin{definition}[Preorder, inorder, postorder]
+Let $T$ be an ordered rooted tree with root $r$, and $T_1,T_2,\dots,T_n$ the subtrees at $r$ from left to right.
+\begin{itemize}
+ \item \textbf{Preorder:} visit $r$; then traverse $T_1$ in preorder, then $T_2$ in preorder, \dots, finally $T_n$ in preorder. \emph{(root, left, right)}
+ \item \textbf{Inorder:} traverse $T_1$ in inorder; then visit $r$; then traverse $T_2$ in inorder, \dots, finally $T_n$ in inorder. \emph{(left, root, right)}
+ \item \textbf{Postorder:} traverse $T_1$ in postorder, then $T_2$, \dots, finally $T_n$ in postorder; \emph{then} visit $r$. \emph{(left, right, root)}
+\end{itemize}
+If $T$ consists of the root only, then visiting $r$ is the whole traversal.
+\end{definition}
+
+In pseudocode (for a binary tree with left subtree $L$ and right subtree $R$):
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\texttt{preorder(T):} & \texttt{inorder(T):} & \texttt{postorder(T):}\\
+\texttt{\ \ visit(root)} & \texttt{\ \ inorder(L)} & \texttt{\ \ postorder(L)}\\
+\texttt{\ \ preorder(L)} & \texttt{\ \ visit(root)} & \texttt{\ \ postorder(R)}\\
+\texttt{\ \ preorder(R)} & \texttt{\ \ inorder(R)} & \texttt{\ \ visit(root)}
+\end{tabular}
+\end{center}
+Only the position of \texttt{visit(root)} changes. Each vertex is visited exactly once, so a traversal of a tree with $n$ vertices takes about $n$ steps.
+
+\begin{example}[A small binary tree]
+Consider the binary tree with root $F$; $F$ has left child $B$ and right child $H$; $B$ has children $A$ (left) and $D$ (right); $H$ has only the right child $K$.
+The numbers beside the vertices show the order of visiting.
+\begin{center}
+\begin{forest} tn
+[F,ord=1 [B,ord=2 [A,ord=3][D,ord=4]] [H,ord=5 [,phantom][K,ord=6]]]
+\end{forest}\qquad
+\begin{forest} tn
+[F,ord=4 [B,ord=2 [A,ord=1][D,ord=3]] [H,ord=5 [,phantom][K,ord=6]]]
+\end{forest}\qquad
+\begin{forest} tn
+[F,ord=6 [B,ord=3 [A,ord=1][D,ord=2]] [H,ord=5 [,phantom][K,ord=4]]]
+\end{forest}
+\\[2pt]\small preorder \hspace{3.2cm} inorder \hspace{3.4cm} postorder
+\end{center}
+\begin{itemize}
+ \item \textbf{Preorder} (root, left, right): $F,B,A,D,H,K$.
+ \item \textbf{Inorder} (left, root, right): $A,B,D,F,H,K$.
+ \item \textbf{Postorder} (left, right, root): $A,D,B,K,H,F$.
+\end{itemize}
+Walk-through of the inorder traversal: to traverse the tree at $F$, first traverse the left subtree at $B$; to do that, first traverse its left subtree $\{A\}$, giving $A$; then visit $B$; then traverse its right subtree $\{D\}$, giving $D$. Now visit $F$. Then the right subtree at $H$: it has no left subtree, so visit $H$, then its right subtree $\{K\}$. Result: $A,B,D,F,H,K$.
+\end{example}
+
+\begin{intuition}[A way to remember the three orders]
+Walk around the tree, starting at the root and keeping the tree on your left-hand side as you go down. For a binary tree, picture a dot next to each vertex.
+Put the dot on the \emph{left} of the vertex: listing the vertices as you pass their dots gives the \emph{preorder}. Dot \emph{below} the vertex: \emph{inorder}. Dot on the \emph{right}: \emph{postorder}.
+\end{intuition}
+
+\begin{example}[Traversals of the large tree $T$]
+For the tree $T$ of Section~18 (children are ordered as drawn), the three traversals are:
+\begin{center}
+\small
+\begin{tabular}{rl}
+\toprule
+preorder: & $a,b,e,j,k,n,o,p,f,c,d,g,l,m,h,i$\\
+inorder: & $j,e,n,k,o,p,b,f,a,c,l,g,m,d,h,i$\\
+postorder: & $j,n,o,p,k,e,f,b,c,l,m,g,h,i,d,a$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the \emph{inorder} of a vertex with more than two children, the rule is: traverse the leftmost subtree, visit the vertex, then traverse the remaining subtrees from left to right. For example at $k$ with children $n,o,p$ we get $n,k,o,p$.
+Notice in the preorder that every vertex appears before all its descendants, and in the postorder that every vertex appears after all its descendants; $a$ is first in preorder and last in postorder.
+\end{example}
+
+% =====================================================================
+\section{Binary search trees}
+% =====================================================================
+\begin{definition}[Binary search tree]
+A \defn{binary search tree} (BST) is a binary tree in \emph{symmetric order}: every node has a key, and every node's key is
+\begin{itemize}
+ \item \emph{larger} than all keys in its left subtree, and
+ \item \emph{smaller} than all keys in its right subtree.
+\end{itemize}
+\end{definition}
+
+\begin{example}[A binary search tree]
+\begin{center}
+\begin{forest} tn
+[8 [3 [1][6 [4][7]]] [10 [,phantom][14 [13][,phantom]]]]
+\end{forest}
+\end{center}
+Check the rule at the root: $8$ is larger than all keys on the left ($3,1,6,4,7$) and smaller than all on the right ($10,14,13$).
+The \emph{inorder} traversal (Section~20) of this tree gives $1,3,4,6,7,8,10,13,14$: the keys in increasing order. This is true for every BST, and it
+explains the name ``symmetric order''. (The small tree $F,B,H,A,D,K$ of the last section is also a BST, with alphabetical order.)
+\end{example}
+
+\paragraph{Searching.} To look for a key $x$, start at the root. If $x$ equals the key at the current node we are done; if $x$ is smaller go left; if larger go right; if there is no such child, $x$ is not in the tree.
+Example: searching for $7$ in the tree above visits $8\to3\to6\to7$; searching for $5$ visits $8\to3\to6\to4$ and then must go right of $4$, where there is nothing: $5$ is not present.
+
+\paragraph{Inserting.} To insert a new key, search for it; the place where the search falls off the tree is where the new node goes. Inserting $5$ above makes $5$ the right child of $4$.
+
+\begin{example}[Building a BST]
+Insert the keys $6,3,9,1,5,8,10$ one by one into an empty tree.
+\solution $6$ becomes the root. $3<6$: left child of $6$. $9>6$: right child of $6$. $1<6,\ 1<3$: left child of $3$. $5<6,\ 5>3$: right child of $3$. $8>6,\ 8<9$: left child of $9$. $10>6,\ 10>9$: right child of $9$.
+\begin{center}
+\begin{forest} tn
+[6 [3 [1][5]] [9 [8][10]]]
+\end{forest}
+\end{center}
+Inorder: $1,3,5,6,8,9,10$ (sorted), and the tree is balanced of height $2$ (Section~19).
+\end{example}
+
+\begin{intuition}[Why balance matters]
+A search follows one path from the root, so it takes at most (height $+1$) comparisons. If we insert the keys $1,2,3,4$ in increasing order, each new key goes to the right of the previous one and the tree becomes a path of height $3$: searching is as slow as a list.
+A balanced tree with $n$ vertices has height about $\log_2 n$, so $1\,000\,000$ keys need only about $20$ comparisons. That is why people build balanced search trees.
+\end{intuition}
+
+% =====================================================================
+\section{Expression trees: infix, prefix and postfix notation}
+% =====================================================================
+Complicated arithmetic expressions can be represented by ordered rooted trees. For the operators $+$ (addition), $-$ (subtraction), $*$ (multiplication), $/$ (division) and $\uparrow$ (exponentiation):
+the \emph{internal vertices} hold operations and the \emph{leaves} hold variables or numbers. Each operation is applied to its left and right subtrees, in that order. Parentheses show the order of operations in the written expression.
+
+\begin{example}[Expression to tree]
+What is the ordered rooted tree that represents $((x+y)\uparrow 2)+((x-4)/3)$?
+\solution Build it from the inside out. The last operation performed is the outer $+$, so it is the root, with the left operand $(x+y)\uparrow2$ and the right operand $(x-4)/3$. The left operand is $\uparrow$ applied to $(x+y)$ and $2$; the right operand is $/$ applied to $(x-4)$ and $3$.
+\begin{center}
+\begin{forest} tn
+[+ [$\uparrow$ [+ [$x$][$y$]] [$2$]] [$/$ [$-$ [$x$][$4$]] [$3$]]]
+\end{forest}
+\end{center}
+\end{example}
+
+\begin{definition}[Three notations]
+\begin{itemize}
+ \item \defn{Infix form}: the usual notation, with the operator written \emph{between} its operands (parentheses are needed to avoid ambiguity). This is the \emph{inorder} traversal of the expression tree, with parentheses added.
+ \item \defn{Prefix form} (\emph{Polish notation}): the operator is written to the \emph{left} of its operands. It is the \emph{preorder} traversal of the tree.
+ \item \defn{Postfix form} (\emph{Reverse Polish notation}): the operator is written to the \emph{right} of its operands. We obtain it by traversing the tree in \emph{postorder}.
+\end{itemize}
+\end{definition}
+
+So Section~20 gives us three notations for free. For the tree above:
+\begin{center}
+\begin{tabular}{rl}
+\toprule
+infix: & $((x+y)\uparrow2)+((x-4)/3)$\\
+prefix: & $+\ \uparrow\ +\ x\ y\ 2\ /\ -\ x\ 4\ 3$\\
+postfix: & $x\ y\ +\ 2\ \uparrow\ x\ 4\ -\ 3\ /\ +$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Advantage:} prefix and postfix expressions need \emph{no parentheses}; the order of the symbols already determines the order of operations, which makes them ideal for computers.
+
+\begin{example}[Another conversion]
+Write $a*(b+c)-d/e$ in prefix and postfix form.
+\solution The last operation is the subtraction, so $-$ is the root with subtrees $a*(b+c)$ and $d/e$.
+\begin{center}
+\begin{forest} tn
+[$-$ [$*$ [$a$] [$+$ [$b$][$c$]]] [$/$ [$d$][$e$]]]
+\end{forest}
+\end{center}
+Prefix (preorder): $-\ *\ a\ +\ b\ c\ /\ d\ e$. Postfix (postorder): $a\ b\ c\ +\ *\ d\ e\ /\ -$.
+\end{example}
+
+\subsection{Evaluating prefix and postfix expressions}
+\textbf{Prefix:} scan from the right; the first time an operator is followed by two numbers, apply it to them, replace the three symbols by the result, and repeat.
+\textbf{Postfix:} scan from the left; the first time two numbers are followed by an operator, apply it, replace the three symbols by the result, and repeat. (This is the same as pushing numbers on a stack and, at an operator, popping two numbers and pushing the result.)
+
+\begin{example}[Prefix evaluation]
+What is the value of the prefix expression $+\ -\ *\ 2\ 3\ 5\ /\ \uparrow\ 2\ 3\ 4$?
+\solution
+\[
+\begin{array}{l}
++\ -\ *\ 2\ 3\ 5\ /\ \uparrow\ 2\ 3\ 4\\
++\ -\ *\ 2\ 3\ 5\ /\ 8\ 4 \qquad(2\uparrow3=8)\\
++\ -\ *\ 2\ 3\ 5\ 2\qquad(8/4=2)\\
++\ -\ 6\ 5\ 2\qquad(2*3=6)\\
++\ 1\ 2\qquad(6-5=1)\\
+3\qquad(1+2=3)
+\end{array}
+\]
+The value is $3$. (In infix: $(2*3-5)+(2\uparrow3)/4$.)
+\end{example}
+
+\begin{example}[Postfix evaluation]
+What is the value of the postfix expression $7\ 2\ 3\ *\ -\ 4\ \uparrow\ 9\ 3\ /\ +$?
+\solution
+\[
+\begin{array}{l}
+7\ 2\ 3\ *\ -\ 4\ \uparrow\ 9\ 3\ /\ +\\
+7\ 6\ -\ 4\ \uparrow\ 9\ 3\ /\ +\qquad(2*3=6)\\
+1\ 4\ \uparrow\ 9\ 3\ /\ +\qquad(7-6=1)\\
+1\ 9\ 3\ /\ +\qquad(1\uparrow4=1)\\
+1\ 3\ +\qquad(9/3=3)\\
+4\qquad(1+3=4)
+\end{array}
+\]
+The value is $4$.
+\end{example}
+
+\begin{example}[Evaluate a tree expression]
+Evaluate the expression tree above for $x=7,\ y=2$. Using the postfix form $x\ y\ +\ 2\ \uparrow\ x\ 4\ -\ 3\ /\ +$ with a stack: push $7,2$; ``$+$'' gives $9$; push $2$; ``$\uparrow$'' gives $81$; push $7,4$; ``$-$'' gives $3$; push $3$; ``$/$'' gives $1$; ``$+$'' gives $81+1=82$. Directly: $((7+2)\uparrow2)+((7-4)/3)=81+1=82$.
+\end{example}
+
+% =====================================================================
+\section{Exercises and summary of Part 3 (and of the whole series)}
+% =====================================================================
+\subsection*{Practice problems}
+\begin{enumerate}
+ \item Which of the following are trees: (a) a path with $5$ vertices; (b) $C_5$; (c) $K_{1,4}$; (d) $K_4$; (e) $K_{2,3}$?
+ \item A tree has $20$ vertices. How many edges? If it has $3$ vertices of degree $3$, one of degree $4$ and the rest of degree $1$ or $2$ with exactly $7$ leaves, how many vertices have degree $2$?
+ \item In the tree $T$ (Section~18): find the level of $m$, the siblings of $f$, the descendants of $d$, and the subtree rooted at $e$.
+ \item A full $4$-ary tree has $9$ internal vertices. How many vertices and leaves does it have?
+ \item A binary tree: root $1$ with children $2$ (left) and $3$ (right); $2$ has children $4$ and $5$; $3$ has only the left child $6$. Write the preorder, inorder and postorder traversals.
+ \item Insert $50, 30, 70, 20, 40, 60, 80, 45$ into a BST and list the inorder traversal.
+ \item Draw the expression tree of $(a-b)*(c+d)$; write its prefix and postfix forms.
+ \item Evaluate the prefix expression $-\ *\ 2\ 3\ \uparrow\ 2\ 2$ and the postfix expression $5\ 1\ 2\ +\ 4\ *\ +\ 3\ -$.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+ \item (a) yes, (c) yes (a star). (b) no ($C_5$ is a circuit), (d) no, (e) no (circuits exist).
+ \item $19$ edges. Degree sum $=2\cdot19=38$. Let $t$ be the number of degree-$2$ vertices: $3\cdot3+4+2t+7=38$, so $t=9$ (check: $3+1+9+7=20$ vertices).
+ \item Level of $m$: $3$. Siblings of $f$: $e$. Descendants of $d$: $g,h,i,l,m$. Subtree at $e$: $e,j,k,n,o,p$ with edges $\edge ej,\edge ek,\edge kn,\edge ko,\edge kp$.
+ \item $n=4\cdot9+1=37$ vertices, $l=3\cdot9+1=28$ leaves ($9+28=37$).
+ \item Preorder $1,2,4,5,3,6$; inorder $4,2,5,1,6,3$; postorder $4,5,2,6,3,1$.
+ \item Root $50$; left $30$ (children $20$ and $40$, with $45$ as right child of $40$); right $70$ (children $60$ and $80$). Inorder: $20,30,40,45,50,60,70,80$.
+ \item Root $*$ with children $-$ (leaves $a,b$) and $+$ (leaves $c,d$). Prefix: $*\ -\ a\ b\ +\ c\ d$. Postfix: $a\ b\ -\ c\ d\ +\ *$.
+ \item Prefix: $2\uparrow2=4$, $2*3=6$, $6-4=2$. Postfix: $1+2=3$, $3*4=12$, $5+12=17$, $17-3=14$.
+\end{enumerate}
+
+\subsection*{Textbook exercises (Chapter 11)}
+\begin{itemize}
+ \item Section 11.1: Questions 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.
+ \item Section 11.3: Questions 7--18, 23, 24.
+\end{itemize}
+
+\begin{summarybox}[Summary of Part 3]
+\begin{itemize}
+ \item A \textbf{tree} is a connected graph with no simple circuits; a tree with $n$ vertices has $n-1$ edges. A \textbf{forest} has no simple circuits; its components are trees.
+ \item \textbf{Rooted trees}: parent, child, sibling, ancestor, descendant, leaf, internal vertex, subtree. \textbf{Level} = distance from the root, \textbf{height} = maximum level.
+ \item Full $m$-ary tree with $i$ internal vertices: $n=mi+1$, $l=(m-1)i+1$. An $m$-ary tree of height $h$ has at most $m^h$ leaves. Balanced: all leaves at level $h$ or $h-1$.
+ \item \textbf{Traversals}: preorder (root, left, right), inorder (left, root, right), postorder (left, right, root).
+ \item \textbf{BST}: inorder traversal gives the sorted keys; searching costs at most the height.
+ \item \textbf{Expression trees}: preorder $=$ prefix, inorder $=$ infix, postorder $=$ postfix.
+\end{itemize}
+\end{summarybox}
+
+\subsection*{The three parts at a glance}
+\begin{center}
+\small
+\begin{tabular}{p{3.5cm}p{4.7cm}p{6.2cm}}
+\toprule
+\textbf{Idea} & \textbf{Where it appears} & \textbf{Where it comes back}\\\midrule
+Degree, handshaking & Part 1, Sections 5--6 & Part 2: edge counts of $K_n$, $C_n$, $W_n$, $K_{m,n}$; Part 3: edges and leaves of trees\\
+Directed graphs & Part 1, Sections 3, 7 & Part 2: directed adjacency matrix; Part 3: edges of a rooted tree point away from the root\\
+Representations & Part 2, Section 12 & Part 3: a rooted tree is stored as ``list of children''\\
+Paths, circuits, connected & Part 2, Section 13 & Part 3: tree $=$ connected $+$ no simple circuit\\
+Distance, eccentricity & Part 2, Section 14 & Part 3: level $=\dist(\text{root},v)$, height $=\ecc(\text{root})$\\
+Running graph $G_0$ & Parts 1--3 & contains circuits, so not a tree; $G_0$ minus $d$ and two edges is the tree $T_0$\\
+Complete graph $K_n$ & Part 2, Section 9 & Part 1: round-robin games; the tournament tree needs only $n-1$ games\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

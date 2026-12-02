@@ -1,0 +1,727 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+%  Shared preamble -- identical in all three parts of the notes
+% ---------------------------------------------------------------
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{forest}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,      % False: boxed links; True: colored links
+    linkcolor=blue,       % Color of internal links (sections, pages, etc.)
+    urlcolor=blue,        % Color of external web URLs
+    citecolor=blue        % Color of bibliographic citations
+}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------- notation used in all three parts ----------
+\newcommand{\V}{V}
+\newcommand{\E}{E}
+\renewcommand{\deg}{\operatorname{deg}}          % deg(v)
+\newcommand{\indeg}{\deg^{-}}                  % in-degree
+\newcommand{\outdeg}{\deg^{+}}                 % out-degree
+\newcommand{\dist}{d}                          % graph distance
+\newcommand{\ecc}{\operatorname{ecc}}          % eccentricity
+\newcommand{\rad}{\operatorname{rad}}          % radius
+\newcommand{\diam}{\operatorname{diam}}        % diameter
+\newcommand{\edge}[2]{\{#1,#2\}}               % undirected edge
+\newcommand{\arc}[2]{(#1,#2)}                  % directed edge
+\newcommand{\Kn}[1]{K_{#1}}
+\newcommand{\defn}[1]{\textbf{\textcolor{blue!55!black}{#1}}} % term being defined
+
+% ---------- picture styles ----------
+\tikzset{
+  v/.style={circle,fill=blue!60!black,inner sep=1.6pt},
+  vh/.style={circle,fill=red!70!black,inner sep=1.6pt},
+  vw/.style={circle,draw=blue!60!black,fill=white,thick,minimum size=17pt,inner sep=0pt},
+  ed/.style={thick,black!80},
+  dir/.style={thick,black!80,-{Stealth[length=2.6mm]}},
+  every label/.style={font=\small},
+}
+% \vtx[label position]{name}{coordinates}{label text}
+\newcommand{\vtx}[4][above]{\node[v,label=#1:$#4$] (#2) at (#3) {};}
+
+% ---------- coloured boxes (one shared counter, numbered by section) ----------
+\tcbset{boxsep=3pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+        fonttitle=\bfseries\small,breakable,enhanced jigsaw,
+        before skip=9pt,after skip=9pt}
+\newtcolorbox[auto counter,number within=section]{definition}[1][]{%
+  colback=blue!4,colframe=blue!60!black,
+  title={Definition~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox[use counter from=definition]{theorem}[1][]{%
+  colback=red!4,colframe=red!65!black,
+  title={Theorem~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox[use counter from=definition]{example}[1][]{%
+  colback=green!5,colframe=green!45!black,
+  title={Example~\thetcbcounter\ifx\relax#1\relax\else\ \,--\ \,#1\fi}}
+\newtcolorbox{intuition}[1][Intuition]{%
+  colback=yellow!10,colframe=orange!70!black,title={#1}}
+\newtcolorbox{summarybox}[1][Summary]{%
+  colback=black!4,colframe=black!60,title={#1}}
+\newcommand{\solution}{\par\smallskip\textbf{Solution.}\ }
+
+% ---------- roadmap of the three parts ----------
+\newcommand{\roadmap}[1]{%
+\begin{tcolorbox}[colback=black!3,colframe=black!50,title={Where this part fits},
+                  before skip=6pt,after skip=10pt]
+\small
+\begin{tabular}{@{}l p{0.78\textwidth}@{}}
+\ifnum#1=1 \textbf{$\blacktriangleright$ Part 1} \else Part 1 \fi &
+ \ifnum#1=1 \textbf{Graphs and their types, graph models, degree, handshaking theorem (Sections 1--8)} \else Graphs and their types, graph models, degree, handshaking theorem (Sections 1--8) \fi\\
+\ifnum#1=2 \textbf{$\blacktriangleright$ Part 2} \else Part 2 \fi &
+ \ifnum#1=2 \textbf{Special graphs, bipartite graphs, representations, paths, distance (Sections 9--15)} \else Special graphs, bipartite graphs, representations, paths, distance (Sections 9--15) \fi\\
+\ifnum#1=3 \textbf{$\blacktriangleright$ Part 3} \else Part 3 \fi &
+ \ifnum#1=3 \textbf{Trees, forests, rooted trees, traversals, search trees, expression trees (Sections 16--23)} \else Trees, forests, rooted trees, traversals, search trees, expression trees (Sections 16--23) \fi\\
+\end{tabular}
+\end{tcolorbox}}
+
+% ---------- running header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyhead[L]{\small  Graphs}
+\fancyhead[R]{\small\thispart}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- the running example graph G_0 (used in all three parts) ----------
+% V = {a,b,c,d,e,f},  E = {ab, ac, bc, be, bf, cf}   (d is isolated)
+\newcommand{\GzeroBase}{%
+  \vtx{a}{0,1.4}{a}\vtx{b}{1.8,1.4}{b}\vtx[below left]{c}{0.2,0}{c}
+  \vtx{e}{3.6,1.4}{e}\vtx[below]{f}{1.8,0}{f}\vtx[right]{d}{3.6,0}{d}
+  \draw[ed] (a)--(b) (a)--(c) (b)--(c) (b)--(e) (b)--(f) (c)--(f);}
+\newcommand{\thispart}{Part 2 of 3}
+
+% ---- small drawing macros used only in this part ----
+\newcommand{\Kgraph}[1]{\begin{tikzpicture}[scale=0.62,baseline=(current bounding box.center)]
+  \foreach \i in {1,...,#1}{\node[v] (k\i) at ({90+360/#1*(\i-1)}:1) {};}
+  \foreach \i in {1,...,#1}{\foreach \j in {\i,...,#1}{\ifnum\i<\j \draw[ed] (k\i)--(k\j);\fi}}
+  \node at (0,-1.55) {\small $K_{#1}$};\end{tikzpicture}}
+\newcommand{\Cgraph}[1]{\begin{tikzpicture}[scale=0.62,baseline=(current bounding box.center)]
+  \foreach \i in {1,...,#1}{\node[v] (c\i) at ({90+360/#1*(\i-1)}:1) {};}
+  \foreach \i [remember=\i as \prev (initially #1)] in {1,...,#1}{\draw[ed] (c\prev)--(c\i);}
+  \node at (0,-1.55) {\small $C_{#1}$};\end{tikzpicture}}
+\newcommand{\Wgraph}[1]{\begin{tikzpicture}[scale=0.62,baseline=(current bounding box.center)]
+  \foreach \i in {1,...,#1}{\node[v] (w\i) at ({90+360/#1*(\i-1)}:1) {};}
+  \node[vh] (hub) at (0,0) {};
+  \foreach \i [remember=\i as \prev (initially #1)] in {1,...,#1}{\draw[ed] (w\prev)--(w\i); \draw[ed] (hub)--(w\i);}
+  \node at (0,-1.55) {\small $W_{#1}$};\end{tikzpicture}}
+\newcommand{\Kmn}[2]{\begin{tikzpicture}[scale=0.62,baseline=(current bounding box.center)]
+  \foreach \i in {1,...,#1}{\node[v] (t\i) at ({(\i-1)*1.4-(#1-1)*0.7},1) {};}
+  \foreach \j in {1,...,#2}{\node[vh] (u\j) at ({(\j-1)*1.4-(#2-1)*0.7},-1) {};}
+  \foreach \i in {1,...,#1}{\foreach \j in {1,...,#2}{\draw[ed] (t\i)--(u\j);}}
+  \node at (0,-1.8) {\small $K_{#1,#2}$};\end{tikzpicture}}
+
+\begin{document}
+\setcounter{section}{8}   % Part 1 ended with Section 8
+
+\begin{center}
+{\LARGE\bfseries Discrete Mathematics}\\[4pt]
+{\Large Graphs --- Part 2: Special Graphs, Representations and Paths}\\[2pt]
+{\large Lecture 2 of 3}
+\end{center}
+
+\roadmap{2}
+
+\noindent\textbf{Recall from Part 1.} A graph $G=(V,E)$ consists of vertices and edges; $\deg(v)$ is the number of edges
+at $v$ (loops count twice); the handshaking theorem says $\sum_{v}\deg(v)=2|E|$. We work with \emph{undirected
+simple graphs} in most of this part (so ``graph'' means simple graph unless stated otherwise), and we keep using our running graph
+\[
+G_0:\quad V=\{a,b,c,d,e,f\},\quad E=\{\edge ab,\edge ac,\edge bc,\edge be,\edge bf,\edge cf\}.
+\]
+
+% \tableofcontents
+
+% =====================================================================
+\section{Some Special Graphs}
+% =====================================================================
+Some graphs are so common that they have names. In this section we meet three of them; each is described by one number $n$,
+and for each we can count vertices, edges and degrees with a formula. This is a good place to practise the handshaking theorem.
+
+\subsection{Complete graphs $K_n$}
+\begin{definition}[Complete graph]
+For $n\ge 1$, the \defn{complete graph} $\Kn n$ is the simple graph on $n$ vertices in which \emph{every vertex is adjacent to every
+other vertex}: $\edge uv\in E$ for all $u\neq v$. A simple graph in which at least one pair of distinct vertices is not joined
+by an edge is called \defn{non-complete}.
+\end{definition}
+
+\begin{center}
+\Kgraph1\qquad\Kgraph2\qquad\Kgraph3\qquad\Kgraph4\qquad\Kgraph5\qquad\Kgraph6
+\end{center}
+
+\begin{theorem}
+$\Kn n$ has $\dfrac{n(n-1)}{2}$ edges, and every vertex has degree $n-1$.
+\end{theorem}
+\begin{proof}
+Each vertex is adjacent to the other $n-1$ vertices, so every degree is $n-1$. By the handshaking theorem
+$2|E|=n(n-1)$, hence $|E|=n(n-1)/2$. (Equivalently, $|E|$ is the number of ways to choose $2$ of the $n$ vertices: $\binom n2$.)
+\end{proof}
+
+\begin{example}
+(a) $K_4$ has $4\cdot3/2=6$ edges; $K_5$ has $10$; $K_6$ has $15$.
+(b) How many games are played in a round-robin tournament with $8$ teams (Part~1, Section~4)? The games are the pairs of teams, so
+$\binom82=28$.
+(c) Which $K_n$ has $45$ edges? Solve $n(n-1)/2=45$, i.e.\ $n(n-1)=90$, so $n=10$.
+\end{example}
+
+Our running graph $G_0$ is \emph{not} complete: for example $a$ and $e$ are not adjacent.
+
+\subsection{Cycles $C_n$}
+\begin{definition}[Cycle graph]
+For $n\ge3$, the \defn{cycle} $C_n$ is the simple graph with $V=\{v_1,\dots,v_n\}$ and
+$E=\bigl\{\edge{v_1}{v_2},\edge{v_2}{v_3},\dots,\edge{v_{n-1}}{v_n},\edge{v_n}{v_1}\bigr\}$.
+\end{definition}
+
+\begin{center}
+\Cgraph3\qquad\Cgraph4\qquad\Cgraph5\qquad\Cgraph6\qquad\Cgraph7\qquad\Cgraph8
+\end{center}
+
+\textbf{How many edges does $C_n$ have?} Going around the cycle we use exactly one edge per vertex, so $|E|=n$.
+Check with handshaking: every vertex has degree $2$, so $\sum\deg=2n=2|E|$ and $|E|=n$. Note that $C_3=K_3$.
+
+\subsection{Wheels $W_n$}
+\begin{definition}[Wheel]
+For $n\ge3$, the \defn{wheel} $W_n$ is obtained from the cycle $C_n$ by adding one extra vertex $v_{\text{hub}}$ (the ``hub'') and $n$
+extra edges $\edge{v_{\text{hub}}}{v_1},\edge{v_{\text{hub}}}{v_2},\dots,\edge{v_{\text{hub}}}{v_n}$ (the ``spokes'').
+\end{definition}
+
+\begin{center}
+\Wgraph3\qquad\Wgraph4\qquad\Wgraph5\qquad\Wgraph6\qquad\Wgraph7\qquad\Wgraph8
+\end{center}
+
+\textbf{How many edges does $W_n$ have?} The $n$ edges of the rim plus $n$ spokes give $|E|=2n$ edges on $n+1$ vertices.
+Degrees: the hub has degree $n$ and each rim vertex has degree $3$ (two rim edges + one spoke), so the degree sum is
+$n+3n=4n=2\cdot 2n$, as the handshaking theorem requires.
+
+\begin{summarybox}[Counting table]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Graph & Vertices & Edges & Degrees\\\midrule
+$K_n$ & $n$ & $n(n-1)/2$ & all $n-1$\\
+$C_n$ & $n$ & $n$ & all $2$\\
+$W_n$ & $n+1$ & $2n$ & hub $n$, rim $3$\\
+\bottomrule
+\end{tabular}
+\end{summarybox}
+
+% =====================================================================
+\section{Bipartite graphs}
+% =====================================================================
+\begin{definition}[Bipartite graph]
+A graph $G=(V,E)$ is \defn{bipartite} if its vertex set can be split into two disjoint sets $V=V_1\cup V_2$
+($V_1\cap V_2=\emptyset$) such that \emph{every edge connects a vertex of $V_1$ with a vertex of $V_2$}. In other words, no edge
+joins two vertices of $V_1$, and no edge joins two vertices of $V_2$.
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}
+ \foreach \i in {1,...,4}{\node[v] (x\i) at (0,{-\i*0.7}) {};}
+ \foreach \i in {1,...,4}{\node[vh] (y\i) at (2.6,{-\i*0.7}) {};}
+ \draw[ed] (x1)--(y1) (x1)--(y2) (x2)--(y2) (x3)--(y2) (x3)--(y4) (x4)--(y3) (x4)--(y4);
+ \node at (0,0) {$V_1$}; \node at (2.6,0) {$V_2$};
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[Job assignment --- a typical bipartite model]
+$V_1=\{\text{Tom},\text{Mike},\text{Peter},\text{Sue}\}$ are employees and $V_2=\{\text{requirements},\text{architecture},\text{implementation},\text{testing}\}$
+are jobs; an edge means ``this person is able to do this job''. Edges join only people to jobs, never person to person or job to job,
+so the graph is bipartite.
+\begin{center}
+\begin{tikzpicture}
+ \vtx{tom}{0,0}{\text{Tom}}\vtx{mike}{3,0}{\text{Mike}}\vtx{peter}{6,0}{\text{Peter}}\vtx{sue}{9,0}{\text{Sue}}
+ \vtx[below]{req}{0,-1.8}{\text{requirements}}\vtx[below]{arch}{3,-1.8}{\text{architecture}}
+ \vtx[below]{imp}{6,-1.8}{\text{implementation}}\vtx[below]{test}{9,-1.8}{\text{testing}}
+ \draw[ed] (tom)--(req) (mike)--(req) (mike)--(arch) (mike)--(imp) (peter)--(arch) (peter)--(imp) (sue)--(test);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+\subsection{Testing bipartiteness: two colours}
+\begin{theorem}[Two-colour test]
+A simple graph is bipartite if and only if it is possible to assign one of two different colours to each vertex so that no two
+adjacent vertices receive the same colour.
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) Colour all vertices of $V_1$ red and all of $V_2$ blue. Every edge joins $V_1$ to $V_2$, so its endpoints have different colours.
+($\Leftarrow$) Given such a colouring, let $V_1$ be the red vertices and $V_2$ the blue ones. No edge joins two vertices of the same colour,
+so every edge joins $V_1$ to $V_2$.
+\end{proof}
+
+\textbf{Method.} Colour a vertex red, colour all its neighbours blue, then all their other neighbours red, and so on.
+If you ever have to give a vertex both colours, the graph is \emph{not} bipartite; if you finish without a conflict, it is.
+(Do this for each connected piece of the graph.)
+
+\begin{example}[Which graphs are bipartite?]
+\begin{center}
+\begin{tikzpicture}
+ % X
+ \begin{scope}
+  \vtx{a}{0,2}{a}\vtx{b}{1.2,2}{b}\vtx{c}{2.4,2}{c}
+  \vtx[below]{d}{-0.3,0}{d}\vtx[below]{e}{0.9,0}{e}\vtx[below]{f}{2.1,0}{f}\vtx[below]{g}{3.3,0}{g}
+  \draw[ed] (a)--(d) (a)--(e) (b)--(d) (b)--(f) (b)--(g) (c)--(e) (c)--(g);
+  \node at (1.5,-1) {\small graph $X$};
+ \end{scope}
+ % Y
+ \begin{scope}[xshift=6cm]
+  \vtx{a}{0,2}{a}\vtx{b}{1.2,2}{b}\vtx{c}{2.4,2}{c}
+  \vtx[below]{d}{-0.3,0}{d}\vtx[below]{e}{0.9,0}{e}\vtx[below]{f}{2.1,0}{f}\vtx[below]{g}{3.3,0}{g}
+  \draw[ed] (a)--(d) (a)--(e) (b)--(d) (b)--(f) (b)--(g) (c)--(e) (c)--(g);
+  \draw[ed,red!70!black] (a)--(b);
+  \node at (1.5,-1) {\small graph $Y=X+\edge ab$};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+\solution
+\emph{Graph $X$.} Colour $a,b,c$ red. Their neighbours $d,e,f,g$ must be blue. Is any blue vertex adjacent to another blue vertex? The edges
+are $ad,ae,bd,bf,bg,ce,cg$: each joins a red to a blue vertex. So $X$ is bipartite with $V_1=\{a,b,c\}$, $V_2=\{d,e,f,g\}$.\\
+\emph{Graph $Y$.} Start with $a$ red; then $d$ and $e$ are blue; $b$ is adjacent to $d$, so $b$ must be red. But now the new edge $\edge ab$ joins two red vertices.
+Trying the other choice for $a$ gives the same contradiction. The triangle $a,b,d$ is the culprit: three mutually adjacent vertices need three colours.
+So $Y$ is \emph{not} bipartite.
+\end{example}
+
+\begin{example}[Cycles]
+$C_4$: colour its vertices red, blue, red, blue around the cycle; the last (blue) vertex is adjacent to the first (red). Fine, so $C_4$ is bipartite.
+$C_5$: red, blue, red, blue, and the fifth vertex is adjacent to a blue and a red vertex, so it has no valid colour. So $C_5$ is not bipartite.
+In general (stated without proof): \emph{a graph is bipartite if and only if it has no cycle of odd length}. Hence $C_n$ is bipartite exactly
+when $n$ is even, and $K_n$, $W_n$ (they contain triangles) are not bipartite for $n\ge3$.
+\end{example}
+
+\subsection{Complete bipartite graphs $K_{m,n}$}
+\begin{definition}[Complete bipartite graph]
+The \defn{complete bipartite graph} $K_{m,n}$ has its vertex set partitioned into two subsets $V_1,V_2$ of sizes $m$ and $n$, and
+\emph{there is an edge between two vertices if and only if one is in $V_1$ and the other is in $V_2$}.
+\end{definition}
+
+\begin{center}
+\Kmn12\qquad\Kmn23\qquad\Kmn33\qquad\Kmn25\qquad\Kmn35
+\end{center}
+
+Each of the $m$ vertices of $V_1$ is joined to all $n$ vertices of $V_2$, so $|E|=mn$. The degrees are $n$ (for vertices in $V_1$)
+and $m$ (for vertices in $V_2$); the degree sum is $mn+nm=2mn$, consistent with handshaking.
+
+\begin{example}
+$K_{3,3}$ has $9$ edges and is $3$-regular. $K_{2,3}$ has $6$ edges. $K_{1,n}$ is called a \emph{star}. Connecting back to the job-assignment
+example: if \emph{every} employee could do \emph{every} job, the model would be $K_{4,4}$ with $16$ edges.
+\end{example}
+
+% =====================================================================
+\section{Subgraphs}
+% =====================================================================
+\begin{definition}[Subgraph]
+A \defn{subgraph} of a graph $G=(V,E)$ is a graph $H=(W,F)$ where $W\subseteq V$ and $F\subseteq E$ (and of course every edge in $F$ has
+both endpoints in $W$). A subgraph $H$ of $G$ is a \defn{proper subgraph} if $H\neq G$.
+\end{definition}
+
+Informally: you obtain a subgraph by \emph{deleting some vertices (together with the edges at them) and/or some edges}.
+
+\begin{example}
+For $G_0$ let $H_1$ have $W=\{a,b,c\}$ and $F=\{\edge ab,\edge ac,\edge bc\}$. This is a subgraph (a triangle $K_3$); it is proper.
+Let $H_2$ have $W=\{a,b\}$ and $F=\{\edge ac\}$. This is \emph{not} a subgraph, because the edge $\edge ac$ would have an endpoint $c\notin W$.
+\begin{center}
+\begin{tikzpicture}
+ \begin{scope}\GzeroBase\node at (1.8,-0.9) {\small $G_0$};\end{scope}
+ \begin{scope}[xshift=6cm]
+  \vtx{a}{0,1.4}{a}\vtx{b}{1.8,1.4}{b}\vtx[below left]{c}{0.2,0}{c}
+  \draw[ed] (a)--(b) (a)--(c) (b)--(c); \node at (1,-0.9) {\small $H_1$};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+Subgraphs matter a lot in Part~3: a tree sitting inside a graph is a particular kind of subgraph.
+
+% =====================================================================
+\section{How to represent a graph}
+% =====================================================================
+Mathematically, a graph is the pair $G=(V,E)$ of two sets. For $G_0$ this is the description we gave above. But a computer needs a
+data structure. Three standard ones are the \emph{adjacency list}, the \emph{adjacency matrix} and the \emph{incidence matrix}.
+
+\subsection{Adjacency list}
+\begin{definition}[Adjacency list]
+An \defn{adjacency list} is a table with one row per vertex, listing the vertices adjacent to it.
+\end{definition}
+
+For $G_0$:
+\begin{center}
+\begin{tabular}{c|l}
+Vertex & Adjacent vertices\\\hline
+$a$ & $b,\ c$\\ $b$ & $a,\ c,\ e,\ f$\\ $c$ & $a,\ b,\ f$\\ $d$ & (none)\\ $e$ & $b$\\ $f$ & $b,\ c$
+\end{tabular}
+\end{center}
+The length of each row is the degree of that vertex ($2,4,3,0,1,2$), which is another way to see handshaking: the lists contain $12=2|E|$ entries in total.
+
+For a \emph{directed} graph the list shows, for each initial vertex, its terminal vertices. Consider the digraph $D$ below.
+\begin{center}
+\begin{tikzpicture}[scale=1.1]
+ \vtx[above left]{a}{0,2}{a}\vtx[above]{b}{2.6,2.8}{b}\vtx[above right]{c}{5.2,2}{c}
+ \vtx[below right]{d}{4,0}{d}\vtx[below left]{e}{1.2,0}{e}
+ \draw[dir] (a) to[bend left=10] (b);
+ \draw[dir] (a) to[bend left=12] (c);
+ \draw[dir] (c) to[bend left=12] (a);
+ \draw[dir] (a) to[bend left=0] (d);
+ \draw[dir] (a) to[bend right=10] (e);
+ \draw[dir] (b) to[loop above,looseness=7] (b);
+ \draw[dir] (b)--(d);
+ \draw[dir] (c) to[loop above,looseness=7] (c);
+ \draw[dir] (c)--(e);
+ \draw[dir] (e) to[bend left=18] (b);
+ \draw[dir] (e) to[bend right=12] (d);
+ \draw[dir] (e) to[bend right=12] (c);
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\begin{tabular}{c|l}
+Initial vertex & Terminal vertices\\\hline
+$a$ & $b,\ c,\ d,\ e$\\ $b$ & $b,\ d$\\ $c$ & $a,\ c,\ e$\\ $d$ & (none)\\ $e$ & $b,\ c,\ d$
+\end{tabular}
+\end{center}
+The row lengths are the out-degrees $4,2,3,0,3$.
+
+\subsection{Adjacency matrix}
+\begin{definition}[Adjacency matrix]
+Order the vertices $v_1,\dots,v_n$. The \defn{adjacency matrix} of $G$ is the $n\times n$ matrix $A=[a_{ij}]$ with
+\[
+a_{ij}=\begin{cases}1&\text{if }\{v_i,v_j\}\text{ is an edge of }G,\\0&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+
+For $G_0$ with the ordering $a,b,c,d,e,f$:
+\[
+A_{G_0}=\begin{pmatrix}
+0&1&1&0&0&0\\
+1&0&1&0&1&1\\
+1&1&0&0&0&1\\
+0&0&0&0&0&0\\
+0&1&0&0&0&0\\
+0&1&1&0&0&0
+\end{pmatrix}
+\]
+\begin{intuition}[Reading an adjacency matrix]
+\begin{itemize}
+ \item For an undirected graph the matrix is \emph{symmetric} ($a_{ij}=a_{ji}$), because the edge $\edge{v_i}{v_j}$ is the same as $\edge{v_j}{v_i}$.
+ \item For a simple graph the diagonal is $0$ (no loops).
+ \item The \emph{sum of row $i$} equals $\deg(v_i)$; the row of the isolated vertex $d$ is all zeros. The sum of \emph{all} entries is $2|E|=12$.
+\end{itemize}
+\end{intuition}
+
+\paragraph{Directed graphs.} We use the same definition with $a_{ij}=1$ if $(v_i,v_j)$ is an edge (from $v_i$ to $v_j$). The matrix need not be symmetric.
+For the digraph $D$ above (order $a,b,c,d,e$):
+\[
+A_D=\begin{pmatrix}
+0&1&1&1&1\\
+0&1&0&1&0\\
+1&0&1&0&1\\
+0&0&0&0&0\\
+0&1&1&1&0
+\end{pmatrix}
+\]
+Row sums give the out-degrees $4,2,3,0,3$; column sums give the in-degrees $1,3,3,3,2$. Both add up to $12=|E|$, matching the theorem of Section~7.
+
+\paragraph{Multigraphs and pseudographs.} Let $a_{ij}$ be the \emph{number} of edges between $v_i$ and $v_j$, and let $a_{ii}$ be the number of
+loops at $v_i$ (a loop is counted once in the matrix).
+
+\begin{example}[Drawing a graph from its matrix]
+Draw the undirected graph whose adjacency matrix, with respect to the ordering $a,b,c,d$, is
+\[
+\begin{pmatrix}0&1&1&0\\1&0&0&1\\1&0&0&1\\0&1&1&0\end{pmatrix}.
+\]
+\solution Read the entries above the diagonal: $a_{12}=1$ gives $\edge ab$; $a_{13}=1$ gives $\edge ac$; $a_{24}=1$ gives $\edge bd$; $a_{34}=1$ gives $\edge cd$.
+Every other entry is $0$. The graph is a square: $a-b-d-c-a$, that is, the cycle $C_4$ of Section~9 (which we know is bipartite with parts $\{a,d\}$ and $\{b,c\}$).
+\begin{center}
+\begin{tikzpicture}
+ \vtx{a}{0,1.4}{a}\vtx{b}{1.6,1.4}{b}\vtx[below]{c}{0,0}{c}\vtx[below]{d}{1.6,0}{d}
+ \draw[ed] (a)--(b) (a)--(c) (b)--(d) (c)--(d);
+\end{tikzpicture}
+\end{center}
+\end{example}
+
+\begin{example}[Matrix of a pseudograph]
+Consider a pseudograph with vertices $a,b,c,d$ and edges: two edges $a$--$b$, two edges $a$--$d$, one edge $b$--$c$, one edge $b$--$d$, two edges $c$--$d$, and one loop at $c$.
+\solution Entry $a_{ij}$ is the number of edges between $v_i$ and $v_j$:
+\[
+A=\begin{pmatrix}0&2&0&2\\2&0&1&1\\0&1&1&2\\2&1&2&0\end{pmatrix}.
+\]
+It is symmetric, and $a_{cc}=1$ because of the loop. Note that here the row sums are $4,4,4,5$, but $\deg(c)=1\cdot2+1+2=5$: because a loop counts \emph{twice} in the degree, the degree is the row sum plus the diagonal entry once more. For $c$: row sum $4$, plus $a_{cc}=1$, gives $5$.
+\end{example}
+
+\subsection{Incidence matrix}
+\begin{definition}[Incidence matrix]
+Let $v_1,\dots,v_n$ be the vertices and $e_1,\dots,e_m$ the edges of an undirected graph. The \defn{incidence matrix} is the
+$n\times m$ matrix $M=[m_{ij}]$ with
+\[
+m_{ij}=\begin{cases}1&\text{when edge }e_j\text{ is incident with vertex }v_i,\\0&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+Rows correspond to \emph{vertices} and columns to \emph{edges}. (An adjacency matrix is vertex$\times$vertex.) The
+incidence matrix also works for multigraphs: parallel edges simply give identical columns, and a loop gives a column with a single $1$.
+
+\begin{example}[Incidence matrix of $G_0$]
+Number the edges $e_1=\edge ab,\ e_2=\edge ac,\ e_3=\edge bc,\ e_4=\edge be,\ e_5=\edge bf,\ e_6=\edge cf$. Then
+\[
+M_{G_0}=\begin{array}{c|cccccc}
+ & e_1&e_2&e_3&e_4&e_5&e_6\\\hline
+a&1&1&0&0&0&0\\
+b&1&0&1&1&1&0\\
+c&0&1&1&0&0&1\\
+d&0&0&0&0&0&0\\
+e&0&0&0&1&0&0\\
+f&0&0&0&0&1&1
+\end{array}
+\]
+Each column of a simple graph has exactly two $1$'s (an edge has two endpoints), and each row sum is the degree: $2,4,3,0,1,2$.
+\end{example}
+
+\begin{example}[A pseudograph]
+Find the incidence matrix of the pseudograph below.
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+ \vtx[above]{v1}{0,1.5}{v_1}\vtx[above]{v2}{2,1.5}{v_2}\vtx[above]{v3}{4,1.5}{v_3}
+ \vtx[below]{v4}{0.8,0}{v_4}\vtx[below]{v5}{3,0}{v_5}
+ \draw[ed] (v1) to[bend left=20] node[above,font=\scriptsize]{$e_2$} (v2);
+ \draw[ed] (v1) to[bend right=20] node[below,font=\scriptsize]{$e_3$} (v2);
+ \draw[ed] (v2)-- node[above,font=\scriptsize]{$e_4$} (v3);
+ \draw[ed] (v3)-- node[right,font=\scriptsize]{$e_5$} (v5);
+ \draw[ed] (v2)-- node[right,font=\scriptsize]{$e_6$} (v5);
+ \draw[ed] (v2)-- node[left,font=\scriptsize]{$e_7$} (v4);
+ \draw[ed] (v1) to[loop left,looseness=7] node[left,font=\scriptsize]{$e_1$} (v1);
+ \draw[ed] (v4) to[loop left,looseness=7] node[left,font=\scriptsize]{$e_8$} (v4);
+\end{tikzpicture}
+\end{center}
+\solution Loops $e_1$ and $e_8$ give columns with a single $1$; parallel edges $e_2,e_3$ give identical columns.
+\[
+M=\begin{array}{c|cccccccc}
+ & e_1&e_2&e_3&e_4&e_5&e_6&e_7&e_8\\\hline
+v_1&1&1&1&0&0&0&0&0\\
+v_2&0&1&1&1&0&1&1&0\\
+v_3&0&0&0&1&1&0&0&0\\
+v_4&0&0&0&0&0&0&1&1\\
+v_5&0&0&0&0&1&1&0&0
+\end{array}
+\]
+\end{example}
+
+\begin{summarybox}[Which representation should I use?]
+\centering\small
+\begin{tabular}{p{3.0cm}p{3.7cm}p{3.7cm}p{3.0cm}}
+\toprule
+ & Adjacency list & Adjacency matrix & Incidence matrix\\\midrule
+Size (n vertices, m edges) & about $n+m$ entries & $n^2$ entries & $n\cdot m$ entries\\
+Is $\edge uv$ an edge? & scan a row & look up one entry & scan columns\\
+List neighbours of $v$ & read one row & scan one row ($n$ entries) & scan row and columns\\
+Best for & sparse graphs (few edges) & dense graphs, quick tests & edge-centred problems\\
+\bottomrule
+\end{tabular}
+\end{summarybox}
+
+% =====================================================================
+\section{Paths, circuits and connectivity}
+% =====================================================================
+\begin{definition}[Path and length]
+A \defn{path} from $u$ to $v$ in a graph is a sequence of edges $\edge{x_0}{x_1},\edge{x_1}{x_2},\dots,\edge{x_{k-1}}{x_k}$ with $x_0=u$ and $x_k=v$:
+it begins at a vertex and travels from vertex to vertex along edges of the graph. The number $k$ of edges is the \defn{length} of the path.
+We write it as the list of vertices $x_0,x_1,\dots,x_k$. A path is \defn{simple} if it does not use the same edge more than once.
+(Some books also forbid repeated \emph{vertices}; here we only require that no edge is repeated.)
+\end{definition}
+
+\begin{definition}[Circuit]
+A path is a \defn{circuit} if it begins and ends at the same vertex ($x_0=x_k$) and has length at least $1$.
+\end{definition}
+
+\begin{definition}[Connected graph]
+An undirected graph is \defn{connected} if there is a path between every pair of distinct vertices. A maximal connected piece
+of a graph is called a \defn{connected component}; a connected graph has exactly one component.
+\end{definition}
+
+\subsection{Examples}
+Let $H$ be the graph on $a,\dots,f$ with edges
+\[\edge ab,\ \edge bc,\ \edge ad,\ \edge be,\ \edge cf,\ \edge de,\ \edge ef,\ \edge ae,\ \edge bf,\ \edge cd.\]
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+ \vtx[above]{a}{0,1.6}{a}\vtx[above]{b}{2,1.6}{b}\vtx[above]{c}{4,1.6}{c}
+ \vtx[below]{d}{0,0}{d}\vtx[below]{e}{2,0}{e}\vtx[below]{f}{4,0}{f}
+ \draw[ed] (a)--(b) (b)--(c) (d)--(e) (e)--(f) (a)--(d) (b)--(e) (c)--(f) (a)--(e) (b)--(f) (c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[Finding paths]
+Find paths from $a$ to $e$ in $H$.
+\solution
+\begin{itemize}
+ \item $a,d,c,f,e$ is a simple path of length $4$, because $\edge ad,\edge dc,\edge cf,\edge fe$ are all edges.
+ \item $a,e$ is a simple path of length $1$, because $\edge ae$ is an edge.
+ \item $a,b,f,e$ is a simple path of length $3$, because $\edge ab,\edge bf,\edge fe$ are all edges.
+\end{itemize}
+There are many paths between two vertices; the interesting question is which one is \emph{shortest} (next section).
+\end{example}
+
+\begin{example}[Circuits]
+In $H$ the path $a,b,c,d,a$ uses the edges $\edge ab,\edge bc,\edge cd,\edge da$ and returns to $a$, so it is a circuit of length $4$.
+In the cycle graph $C_n$ (Section~9) going once around is a circuit of length $n$.
+\end{example}
+
+\begin{example}[Connected or not?]
+\begin{center}
+\begin{tikzpicture}
+ \begin{scope}
+  \vtx{a}{0,1.6}{a}\vtx{b}{1.6,1.6}{b}\vtx{c}{0.8,0.8}{c}\vtx[below]{d}{1.6,0}{d}\vtx[below]{e}{0.8,-0.8}{e}
+  \draw[ed] (a)--(c) (b)--(c) (c)--(d) (d)--(e);
+  \node at (0.8,-1.5) {\small $G_1$};
+ \end{scope}
+ \begin{scope}[xshift=5cm]
+  \vtx{a}{0,1.6}{a}\vtx{b}{1.2,1.6}{b}\vtx{e}{1.2,0.4}{e}\vtx[below]{f}{1.2,-0.8}{f}
+  \vtx{c}{3,1.6}{c}\vtx[below]{d}{3,0}{d}
+  \draw[ed] (a)--(b) (b)--(e) (e)--(f) (c)--(d);
+  \node at (1.5,-1.5) {\small $G_2$};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+$G_1$ is connected: from any vertex we can reach any other (everything is reached through $c$).
+$G_2$ is \emph{not} connected: there is no path between $a$ and $d$. It has two components, $\{a,b,e,f\}$ and $\{c,d\}$.
+Our running graph $G_0$ is also not connected: the isolated vertex $d$ is its own component, so $G_0$ has two components
+$\{a,b,c,e,f\}$ and $\{d\}$.
+\end{example}
+
+\subsection{Back to K\"onigsberg}
+A circuit that uses \emph{every edge exactly once} is called an \defn{Euler circuit}. The K\"onigsberg question of Section~1 asks
+whether its multigraph has one. Every time a circuit passes through a vertex it uses two edges there, so in a graph with an Euler
+circuit every vertex has \emph{even degree}. Euler proved the converse: a connected graph has an Euler circuit if and only if every vertex has even degree.
+(We state this without proof.) For K\"onigsberg the degrees are $5,3,3,3$, so no such circuit exists. By contrast, $C_n$ (all degrees $2$) and $K_n$ with $n$ odd (all degrees $n-1$ even) do have Euler circuits.
+
+% =====================================================================
+\section{Distance and eccentricity}
+% =====================================================================
+Many paths may join two vertices, but we usually care about the shortest.
+
+\begin{definition}[Graph distance]
+In a connected graph the \defn{distance} $\dist(u,v)$ between two vertices is the number of edges in a \emph{shortest} path from $u$ to $v$.
+It is also called the \defn{geodesic distance}. If there is no path (different components) we say the distance is $\infty$.
+\end{definition}
+
+There may be more than one shortest path between two vertices. In $H$ (Section~13) we have $\dist(a,e)=1$, while the paths of length $3$ and $4$ found earlier
+are longer than necessary. If we compute the distance between every pair of vertices we get the \defn{distance matrix} $D=[\dist(v_i,v_j)]$.
+
+\begin{definition}[Eccentricity, radius, diameter]
+Let $G$ be connected. The \defn{eccentricity} of a vertex $v$ is
+\[
+\ecc(v)=\max_{u\in V}\dist(u,v),
+\]
+the distance from $v$ to the vertex \emph{farthest} from it. The \defn{radius} of $G$ is the minimum eccentricity,
+$\rad(G)=\min_v\ecc(v)$, and the \defn{diameter} is the maximum eccentricity, $\diam(G)=\max_v\ecc(v)$.
+\end{definition}
+
+\begin{intuition}
+Eccentricity measures how ``off-centre'' a vertex is: a vertex with small eccentricity can reach everybody quickly. The vertices with the smallest
+eccentricity form the \emph{centre} of the graph; the diameter is the ``worst case'' distance in the whole network.
+\end{intuition}
+
+\begin{example}[Distance matrix, eccentricity, radius, diameter]
+Draw the undirected graph with adjacency matrix (ordering $a,b,c,d$)
+\[
+A=\begin{pmatrix}0&1&1&0\\1&0&1&1\\1&1&0&1\\0&1&1&0\end{pmatrix},
+\]
+and find its distance matrix, the eccentricities, the radius and the diameter.
+\solution The edges are $\edge ab,\edge ac,\edge bc,\edge bd,\edge cd$ (a square with one diagonal $bc$, i.e.\ $K_4$ minus the edge $\edge ad$).
+\begin{center}
+\begin{tikzpicture}
+ \vtx{a}{0,1.4}{a}\vtx{b}{1.8,1.4}{b}\vtx[below]{c}{0,0}{c}\vtx[below]{d}{1.8,0}{d}
+ \draw[ed] (a)--(b) (a)--(c) (b)--(d) (c)--(d) (b)--(c);
+\end{tikzpicture}
+\end{center}
+All pairs are adjacent except $a,d$, and $a,b,d$ is a path of length $2$, so $\dist(a,d)=2$. Hence
+\[
+D=\begin{pmatrix}0&1&1&2\\1&0&1&1\\1&1&0&1\\2&1&1&0\end{pmatrix}.
+\]
+The eccentricity of a vertex is the largest number in its row: $\ecc(a)=2$, $\ecc(b)=1$, $\ecc(c)=1$, $\ecc(d)=2$.
+Therefore $\rad(G)=1$ and $\diam(G)=2$.
+\end{example}
+
+\begin{example}[The graph $H$ of Section 13]
+From $a$: $b,d,e$ are at distance $1$; $c$ and $f$ are at distance $2$. So $\ecc(a)=2$. Checking the other vertices in the same way shows that
+every vertex of $H$ has eccentricity $2$. Hence $\rad(H)=\diam(H)=2$.
+\end{example}
+
+\begin{example}[Standard families]
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Graph & Radius & Diameter\\\midrule
+$K_n$ ($n\ge2$) & $1$ & $1$\\
+$C_n$ & $\lfloor n/2\rfloor$ & $\lfloor n/2\rfloor$\\
+$W_n$ ($n\ge4$) & $1$ (the hub) & $2$\\
+$K_{m,n}$ ($m,n\ge2$) & $2$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For instance in $C_6$ the farthest vertex from any vertex is the opposite one, at distance $3$. In $W_n$ the hub is adjacent to everybody
+(eccentricity $1$) while two rim vertices may be at distance $2$ through the hub.
+\end{example}
+
+\paragraph{Looking ahead.} In a graph, distance is measured between any two vertices. In Part~3 we choose one special vertex of a tree, the \emph{root},
+and measure the distance from the root to every vertex. That distance will be called the \emph{level} of the vertex, and the largest level will
+be the \emph{height} of the tree, which is exactly the eccentricity of the root.
+
+% =====================================================================
+\section{Exercises and summary of Part 2}
+% =====================================================================
+\subsection*{Practice problems}
+\begin{enumerate}
+ \item How many edges do $K_{12}$, $C_{12}$, $W_{12}$ and $K_{5,7}$ have?
+ \item Is $K_{2,2}$ the same as one of the cycles? Is $W_4$ bipartite?
+ \item Use the two-colour method to decide whether the graph with edges $12,23,34,45,56,61,14$ (written $ij$ for $\edge ij$) is bipartite.
+ \item Write the adjacency list and adjacency matrix of the path graph $1-2-3-4$, and the incidence matrix.
+ \item The adjacency matrix of a digraph is $\begin{pmatrix}0&1&0\\0&0&1\\1&1&0\end{pmatrix}$. List its edges and the in-/out-degrees.
+ \item Find the distance matrix, the eccentricities, the radius and the diameter of $C_5$ and of the star $K_{1,4}$.
+ \item Which of $K_4,\ K_5,\ C_6,\ W_3,\ K_{3,3}$ have an Euler circuit?
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+ \item $66,\ 12,\ 24,\ 35$.
+ \item $K_{2,2}=C_4$. $W_4$ contains triangles (hub with two adjacent rim vertices), so it is not bipartite.
+ \item The graph is $C_6$ plus the chord $\edge14$. Colour $1$ red; then $2,6,4$ (its neighbours) are blue; then $3$ and $5$ (neighbours of blue vertices) are red. Every edge, including the chord $\edge14$, joins a red and a blue vertex, so the graph \emph{is} bipartite with parts $\{1,3,5\}$ and $\{2,4,6\}$.
+ \item List: $1:2;\ 2:1,3;\ 3:2,4;\ 4:3$. Matrix rows: $(0100),(1010),(0101),(0010)$. Incidence (edges $e_1=\edge12,e_2=\edge23,e_3=\edge34$): rows $(100),(110),(011),(001)$.
+ \item Edges $(1,2),(2,3),(3,1),(3,2)$. Out-degrees $1,1,2$; in-degrees $1,2,1$; both sums $=4$.
+ \item $C_5$: every vertex has eccentricity $2$, radius $=$ diameter $=2$. $K_{1,4}$: centre has eccentricity $1$, each leaf $2$, so radius $1$, diameter $2$.
+ \item An Euler circuit needs a connected graph with all degrees even. $K_4$ and $W_3=K_4$ have degrees $3$: no. $K_5$ (all degrees $4$): yes. $C_6$ (all degrees $2$): yes. $K_{3,3}$ (all degrees $3$): no. So only $K_5$ and $C_6$.
+\end{enumerate}
+
+\subsection*{Textbook exercises (Chapter 10)}
+\begin{itemize}
+  \item Section 10.2: Questions 1, 2, 3, 4, 7, 8, 9, 10, 21, 22, 23, 24, 27.
+ \item Section 10.3: Questions 1--8, 10--24, 26, 27.
+\end{itemize}
+
+\subsection*{Assignment}
+Submit handwritten solutions to questions number as mentioned above from Section 10.2 and Section 10.3 \\
+%Link to submit assignment is: \url{https://forms.gle/HdYFnH26hvDrws7X6} \\
+
+\href{https://forms.gle/HdYFnH26hvDrws7X6}{Submission Link}
+\vspace{1cm}
+\begin{summarybox}[Summary of Part 2]
+\begin{itemize}
+ \item $K_n$ has $n(n-1)/2$ edges; $C_n$ has $n$; $W_n$ has $2n$; $K_{m,n}$ has $mn$.
+ \item Bipartite $\Leftrightarrow$ two-colourable $\Leftrightarrow$ no odd cycle. $K_{m,n}$ is the complete bipartite graph.
+ \item A subgraph $(W,F)$ uses part of the vertices and edges of $G$.
+ \item Representations: adjacency list, adjacency matrix ($a_{ij}=1$ if $v_i,v_j$ adjacent), incidence matrix (vertices $\times$ edges).
+ \item Path, simple path, length; circuit; connected graph and components.
+ \item $\dist(u,v)$ = length of a shortest path; $\ecc(v)=\max_u \dist(v,u)$; $\rad$ is the minimum, $\diam$ the maximum eccentricity.
+\end{itemize}
+\textbf{Next (Part 3):} connected graphs without circuits are \emph{trees}. We study rooted trees, traversals, binary search trees and expression trees.
+\end{summarybox}
+
+\end{document}
